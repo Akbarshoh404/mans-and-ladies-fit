@@ -1,0 +1,396 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #0a0a0b;
+  --color-ink-900: #111113;
+  --color-ink-800: #18181b;
+  --color-ink-700: #26262b;
+  --color-ink-500: #55555c;
+  --color-ink-400: #8c8c93;
+  --color-bone-50: #f5f2ed;
+  --color-bone-200: #d9d5ce;
+  --color-red-500: #e3141b;
+  --color-red-600: #b30e14;
+  --color-red-700: #7a0a0e;
+  --color-lady-500: #d3134f;
+  --color-lady-600: #a50f3e;
+  --color-lady-bg: #fbf3f5;
+  --color-lady-soft: #f3d5df;
+  --color-quiet: #2bd46b;
+  --color-amber: #f5a524;
+
+  --font-display: var(--font-dela), "Arial Black", Impact, sans-serif;
+  --font-accent: var(--font-sofia), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-geologica), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+:root {
+  --bg: var(--color-ink-950);
+  --fg: var(--color-bone-50);
+  --fg-soft: var(--color-bone-200);
+  --muted: var(--color-ink-400);
+  --surface: var(--color-ink-900);
+  --line: rgb(245 242 237 / 0.09);
+  --accent: var(--color-red-500);
+  --accent-deep: var(--color-red-700);
+  --gutter: clamp(20px, 4.45vw, 64px);
+  color-scheme: dark;
+}
+
+.theme-lady {
+  --bg: var(--color-lady-bg);
+  --fg: var(--color-ink-950);
+  --fg-soft: #3a3a40;
+  --muted: #6b6b73;
+  --surface: #ffffff;
+  --line: rgb(10 10 11 / 0.1);
+  --accent: var(--color-lady-500);
+  --accent-deep: var(--color-lady-600);
+  color-scheme: light;
+}
+
+/* Force the dark palette inside light pages (e.g. the trial band on Lady Fit). */
+.theme-dark {
+  --bg: var(--color-ink-950);
+  --fg: var(--color-bone-50);
+  --fg-soft: var(--color-bone-200);
+  --muted: var(--color-ink-400);
+  --surface: var(--color-ink-900);
+  --line: rgb(245 242 237 / 0.09);
+  color-scheme: dark;
+}
+
+html {
+  overflow-x: clip;
+  background: var(--color-ink-950);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Lenis recommended styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+img,
+canvas {
+  user-select: none;
+}
+
+@layer components {
+/* ---------- type helpers ---------- */
+.font-display,
+.font-accent {
+  overflow-wrap: anywhere;
+}
+/* Numbers and short tokens never break. */
+.tabular,
+.tabular * {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+  line-height: 0.98;
+  font-weight: 400;
+}
+.font-accent {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.86;
+}
+.label {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.section-label {
+  color: var(--accent);
+}
+
+/* ---------- chamfered button (echoes the FF logo cuts) ---------- */
+.btn {
+  --cut: 12px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 0 30px 0 32px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  isolation: isolate;
+  cursor: pointer;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  transition: color 0.35s var(--ease-out-expo), transform 0.2s ease;
+}
+.btn::before,
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: inherit;
+}
+.btn::after {
+  transform: translateX(-101%);
+  transition: transform 0.45s var(--ease-out-expo);
+}
+.btn:hover::after {
+  transform: translateX(0);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn .btn-arrow {
+  transition: transform 0.35s var(--ease-out-expo);
+}
+.btn:hover .btn-arrow {
+  transform: translateX(6px);
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.btn-primary {
+  color: #fff;
+}
+.btn-primary::before {
+  background: var(--color-red-500);
+}
+.btn-primary::after {
+  background: var(--color-red-600);
+}
+.btn-lady {
+  color: #fff;
+}
+.btn-lady::before {
+  background: var(--color-lady-500);
+}
+.btn-lady::after {
+  background: var(--color-lady-600);
+}
+.btn-light {
+  color: var(--color-ink-950);
+}
+.btn-light::before {
+  background: var(--color-bone-50);
+}
+.btn-light::after {
+  background: #fff;
+}
+.btn-dark {
+  color: var(--color-bone-50);
+}
+.btn-dark::before {
+  background: var(--color-ink-950);
+}
+.btn-dark::after {
+  background: var(--color-ink-800);
+}
+.btn-ghost {
+  color: var(--fg);
+}
+/* Ghost: outer chamfer = border colour, inner chamfer (inset 1.5px) = background, so the
+   outline also follows the diagonal cuts. */
+.btn-ghost::before {
+  background: color-mix(in srgb, currentColor 45%, transparent);
+  transition: background-color 0.35s var(--ease-out-expo);
+}
+.btn-ghost::after {
+  inset: 1.5px;
+  transform: none;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  clip-path: polygon(calc(var(--cut) - 0.6px) 0, 100% 0, 100% calc(100% - var(--cut) + 0.6px), calc(100% - var(--cut) + 0.6px) 100%, 0 100%, 0 calc(var(--cut) - 0.6px));
+  transition: background-color 0.35s var(--ease-out-expo);
+}
+.btn-ghost:hover::before {
+  background: currentColor;
+}
+.btn-ghost:hover::after {
+  transform: none;
+  background: color-mix(in srgb, var(--fg) 10%, var(--bg));
+}
+.btn-sm {
+  min-height: 44px;
+  padding: 0 20px 0 22px;
+  font-size: 12px;
+  --cut: 9px;
+}
+
+/* ---------- surfaces ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgb(245 242 237 / 0.05);
+  padding: 8px 14px;
+  font-size: 13px;
+  line-height: 1;
+}
+.keycap {
+  box-shadow:
+    0 5px 0 0 rgb(0 0 0 / 0.75),
+    inset 0 1px 0 0 rgb(255 255 255 / 0.07);
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease,
+    background-color 0.2s ease;
+}
+.keycap:active,
+.keycap[aria-pressed="true"],
+.keycap[aria-checked="true"] {
+  transform: translateY(2px);
+  box-shadow:
+    0 3px 0 0 var(--accent-deep),
+    inset 0 1px 0 0 rgb(255 255 255 / 0.25);
+}
+
+/* ---------- grain ---------- */
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.theme-lady .grain,
+.theme-lady ~ .grain {
+  opacity: 0.035;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ---------- marquee ---------- */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+/* ---------- split-flap ---------- */
+.flap-tile {
+  perspective: 300px;
+}
+.flap-in {
+  display: inline-block;
+  transform-origin: 50% 0%;
+  animation: flap 0.55s var(--ease-out-expo) both;
+}
+@keyframes flap {
+  from { transform: rotateX(-95deg); opacity: 0.3; }
+  to { transform: rotateX(0deg); opacity: 1; }
+}
+
+/* ---------- live pulse ---------- */
+.pulse-dot {
+  position: relative;
+}
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.4;
+  animation: pulse 1.6s ease-out infinite;
+}
+@keyframes pulse {
+  from { transform: scale(0.6); opacity: 0.55; }
+  to { transform: scale(2.2); opacity: 0; }
+}
+
+/* ---------- utilities ---------- */
+.container-x {
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.text-balance {
+  text-wrap: balance;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+.split-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .grain {
+    animation: none;
+  }
+}
