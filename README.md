@@ -51,4 +51,10 @@ All models are procedural (no downloaded assets): `src/components/three/*`. Canv
 
 ## Deploy
 
-Vercel: import the `web` folder, set the env vars, deploy. Any Node 20+ host works with `npm run build && npm start`.
+Cloudflare Workers via [OpenNext](https://opennext.js.org/cloudflare) (`wrangler.jsonc`, `open-next.config.ts`).
+
+- `npm run preview`: build and run on the local Workers runtime
+- `npm run deploy`: build and deploy from your machine (needs `npx wrangler login`)
+- Git auto-deploy: Cloudflare dashboard → Workers & Pages → Create → Import a repository. Build command `npx opennextjs-cloudflare build`, deploy command `npx opennextjs-cloudflare deploy`.
+
+Env vars: `NEXT_PUBLIC_SITE_URL` must be set as a **build** variable (it's baked in at build time). Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as runtime **secrets** (Worker → Settings → Variables and Secrets).
