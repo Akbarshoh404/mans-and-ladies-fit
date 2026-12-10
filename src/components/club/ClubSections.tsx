@@ -33,7 +33,7 @@ export function ClubPage({ slug }: { slug: ClubSlug }) {
       mm.add(MQ.anyMotion, () => {
         const split = SplitText.create("[data-club-title]", { type: "words,chars", mask: "chars", wordsClass: "inline-block whitespace-nowrap" });
         gsap.set(split.chars, { yPercent: 110 });
-        const offReady = whenReady(() => gsap.to(split.chars, { yPercent: 0, duration: 1.1, stagger: 0.03, ease: "expo.out", delay: 0.15 }));
+        const offReady = whenReady(() => gsap.to(split.chars, { yPercent: 0, duration: 1.1, stagger: 0.03, ease: "expo.out", delay: 0.15, onComplete: () => split.revert() }));
         gsap.fromTo("[data-hero-img]", { scale: 1.12 }, { scale: 1, duration: 6, ease: "power2.out" });
         gsap.to("[data-hero-img]", { yPercent: 12, ease: "none", scrollTrigger: { trigger: "[data-club-hero]", start: "top top", end: "bottom top", scrub: true } });
         gsap.utils.toArray<HTMLElement>("[data-gal]").forEach((g, i) => {

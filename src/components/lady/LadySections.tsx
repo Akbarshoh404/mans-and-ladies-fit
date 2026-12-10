@@ -27,7 +27,7 @@ export function LadyHero() {
         gsap.set("[data-arch]", { clipPath: "inset(100% 0% 0% 0% round 999px 999px 28px 28px)" });
         gsap.set("[data-lady-fade]", { autoAlpha: 0, y: 24 });
         const off = whenReady(() => {
-          const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+          const tl = gsap.timeline({ defaults: { ease: "expo.out" }, onComplete: () => split.revert() });
           tl.to("[data-arch]", { clipPath: "inset(0% 0% 0% 0% round 999px 999px 28px 28px)", duration: 1.4, ease: "expo.inOut" })
             .to(split.chars, { yPercent: 0, duration: 1.1, stagger: 0.03 }, 0.3)
             .to("[data-lady-fade]", { autoAlpha: 1, y: 0, duration: 1, stagger: 0.07 }, 0.6);
@@ -117,7 +117,7 @@ export function LadyClasses() {
               type="button"
               aria-pressed={on}
               onClick={() => setFilter(on ? null : c.id)}
-              className={`group flex h-[150px] min-w-0 flex-col justify-between rounded-[24px] p-4 text-left sm:h-[190px] sm:p-6 transition-[background-color,color,transform] duration-500 hover:-translate-y-1 ${on ? "bg-ink-950 text-bone-50" : "bg-lady-bg text-ink-950 hover:bg-lady-soft"}`}
+              className={`group flex h-[150px] min-w-0 flex-col justify-between rounded-[24px] p-4 text-left sm:h-[190px] sm:p-6 transition-[background-color,color,translate] duration-500 hover:-translate-y-1 ${on ? "bg-ink-950 text-bone-50" : "bg-lady-bg text-ink-950 hover:bg-lady-soft"}`}
             >
               <span className={`label !text-[11px] ${on ? "text-lady-500" : "text-ink-400"}`}>{String(i + 1).padStart(2, "0")}</span>
               <span>

@@ -3,9 +3,8 @@
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { ContactShadows } from "@react-three/drei";
 import { useInteraction } from "./Scene3D";
-import { Studio, brandFont, damp, decal, drawFF, fillet, lathe, mats } from "./studio";
+import { ChalkDust, PointerLight, SoftShadow, Studio, brandFont, damp, decal, drawFF, fillet, lathe, mats } from "./studio";
 
 const RX = 0.95; // bell radii (ellipsoid)
 const RY = 0.85;
@@ -113,21 +112,26 @@ export default function KettlebellScene() {
     const s = ix.current;
     const g = group.current;
     if (!g) return;
-    g.position.y = Math.sin(t.current * 1.4) * 0.08;
-    g.rotation.y = damp(g.rotation.y, -0.6 + s.progress * 2.2 + s.px * 0.25, 3, dt);
-    g.rotation.z = damp(g.rotation.z, 0.18 - s.px * 0.1, 3, dt);
-    g.rotation.x = damp(g.rotation.x, 0.1 + s.py * 0.12, 3, dt);
+    const spin = s.step(dt, 0, 2.4);
+    // click = a swing: the bell arcs up and rocks back like a kettlebell swing
+    const swing = Math.sin(s.pulse * Math.PI * 2.5) * s.pulse;
+    g.position.y = -0.3 + Math.sin(t.current * 1.4) * 0.08 + Math.sin(s.pulse * Math.PI) * 0.2;
+    g.rotation.y = damp(g.rotation.y, -0.6 + s.progress * 2.2 + s.px * 0.45 + spin, 3, dt);
+    g.rotation.z = damp(g.rotation.z, 0.18 - s.px * 0.18, 3, dt);
+    g.rotation.x = damp(g.rotation.x, 0.1 + s.py * 0.25 + swing * 0.9, 6, dt);
   });
 
   return (
     <>
       <Studio rimIntensity={6} envIntensity={0.65} />
-      <group ref={group} position-y={-0.15}>
+      <PointerLight intensity={7} />
+      <ChalkDust count={140} radius={[1.3, 2.4]} />
+      <group ref={group} position-y={-0.3}>
         <mesh geometry={geo.body} material={m.iron} />
         <mesh geometry={geo.handle} material={m.iron} />
         <mesh position-y={CY} scale={[RX + 0.004, RY + 0.004, RX + 0.004]} geometry={geo.mark} material={m.mark} />
       </group>
-      <ContactShadows position={[0, -1.1, 0]} scale={4} blur={2.4} far={2} opacity={0.6} resolution={256} color="#000000" />
+      <SoftShadow y={-1.05} size={2.2} stretch={1.15} opacity={0.6} />
     </>
   );
 }

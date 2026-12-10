@@ -18,9 +18,9 @@ function Row({ items, star }: { items: string[]; star: string }) {
 }
 
 /** Two tilted slogan bands looping in opposite directions; speed and lean follow scroll velocity. */
-export function Marquee() {
+export function Marquee({ className = "" }: { className?: string }) {
   const { dict } = useI18n();
-  const root = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const items = dict.marquee;
 
   useGSAP(
@@ -58,7 +58,7 @@ export function Marquee() {
   );
 
   return (
-    <section ref={root} className="relative h-[170px] overflow-hidden sm:h-[220px]" aria-label="GO HARD OR GO HOME">
+    <div ref={root} className={`relative h-[150px] overflow-hidden sm:h-[190px] ${className}`} role="presentation">
       <div className="absolute left-[-10%] top-[34%] w-[120%] rotate-[3deg] bg-ink-800" aria-hidden="true">
         <div data-skew>
           <div data-track="back" className="marquee-track font-display py-3 text-[clamp(22px,3.1vw,44px)] text-ink-500 sm:py-4">
@@ -75,6 +75,6 @@ export function Marquee() {
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

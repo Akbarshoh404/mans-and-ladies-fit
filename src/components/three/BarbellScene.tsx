@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
 import { useInteraction } from "./Scene3D";
-import { Studio, brandFont, clamp, damp, decal, drawFF, easeOut, fillet, knurlNormal, lathe, mats } from "./studio";
+import { PointerLight, Studio, brandFont, clamp, damp, decal, drawFF, easeOut, fillet, knurlNormal, lathe, mats } from "./studio";
 
 const PLATES = [
   { r: 1.15, w: 0.2, kg: "20" },
@@ -151,14 +151,15 @@ export default function BarbellScene() {
     });
     const g = root.current;
     if (g) {
-      g.rotation.y = damp(g.rotation.y, -0.35 + p * 0.5 + ix.current.px * 0.08, 3, dt);
-      g.rotation.x = damp(g.rotation.x, 0.12 + ix.current.py * 0.05, 3, dt);
+      g.rotation.y = damp(g.rotation.y, -0.35 + p * 0.5 + ix.current.px * 0.22, 3, dt);
+      g.rotation.x = damp(g.rotation.x, 0.12 + ix.current.py * 0.14, 3, dt);
     }
   });
 
   return (
     <>
       <Studio rimIntensity={4.5} />
+      <PointerLight intensity={8} range={[5, 2]} depth={3.2} />
       <group ref={root}>
         {/* shaft + knurl zones (two grip zones, short centre knurl) */}
         <mesh rotation-z={Math.PI / 2} material={m.shaft}>

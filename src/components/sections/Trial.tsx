@@ -54,27 +54,27 @@ export function Trial({ defaultClub = "kadysheva", defaultSection = "men", image
   };
 
   return (
-    <section ref={root} id="trial" className={`theme-dark relative isolate scroll-mt-0 overflow-hidden bg-ink-950 py-24 text-bone-50 lg:py-32 ${lady ? "[--accent:var(--color-lady-500)]" : ""}`} aria-labelledby="trial-title">
+    <section ref={root} id="trial" className={`theme-dark screen isolate justify-center overflow-hidden bg-ink-950 text-bone-50 ${lady ? "[--accent:var(--color-lady-500)]" : ""}`} aria-labelledby="trial-title">
       <div data-trial-bg className="absolute inset-0 -z-10">
         <Image src={image} alt="" fill sizes="100vw" className="object-cover" />
       </div>
       <div className="absolute inset-0 -z-10 bg-ink-950/80" />
       <div className={`absolute inset-0 -z-10 bg-gradient-to-r ${lady ? "from-lady-500/40" : "from-red-500/35"} via-transparent to-transparent`} />
 
-      <div className="container-x grid gap-12 lg:grid-cols-[1fr_minmax(0,520px)] lg:items-center">
+      <div className="container-x grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:items-center xl:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
         <div>
           <p className="label mb-5 text-bone-50" data-reveal>
             {tr.label}
           </p>
           <h2 id="trial-title">
-            <span className="split-line"><span data-reveal-line className="font-display block text-[clamp(38px,7.6vw,118px)]">{tr.title}</span></span>
-            <span className="split-line"><span data-reveal-line className={`font-accent block text-[clamp(44px,8.6vw,132px)] ${lady ? "text-lady-500" : "text-red-500"}`}>{tr.accent1}</span></span>
-            <span className="split-line"><span data-reveal-line className="font-accent block text-[clamp(44px,8.6vw,132px)]">{tr.accent2}</span></span>
+            <span className="split-line"><span data-reveal-line className="font-display block text-[clamp(34px,min(6.2vw,10vh),118px)]">{tr.title}</span></span>
+            <span className="split-line"><span data-reveal-line className={`font-accent block text-[clamp(38px,min(6.8vw,11.4vh),132px)] ${lady ? "text-lady-500" : "text-red-500"}`}>{tr.accent1}</span></span>
+            <span className="split-line"><span data-reveal-line className="font-accent block text-[clamp(38px,min(6.8vw,11.4vh),132px)]">{tr.accent2}</span></span>
           </h2>
           <p data-reveal className="mt-8 max-w-[460px] text-[17px] leading-[1.6] text-bone-200">{tr.body}</p>
         </div>
 
-        <div data-reveal className="rounded-[32px] border border-white/10 bg-ink-950/85 p-7 backdrop-blur-xl lg:p-10">
+        <div data-reveal className="rounded-[32px] border border-white/10 bg-ink-950/85 p-7 backdrop-blur-xl lg:px-10 lg:py-[clamp(20px,3.6vh,40px)]">
           {state === "done" ? (
             <div className="flex min-h-[420px] flex-col items-start justify-center gap-5" role="status">
               <span className={`grid h-16 w-16 place-items-center rounded-full text-[28px] ${lady ? "bg-lady-500" : "bg-red-500"}`}>✓</span>
@@ -92,7 +92,7 @@ export function Trial({ defaultClub = "kadysheva", defaultSection = "men", image
               </Button>
             </div>
           ) : (
-            <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+            <form onSubmit={submit} noValidate className="flex flex-col gap-[clamp(10px,2vh,20px)]">
               <p className="font-display text-[22px]">{tr.form.toUpperCase()}</p>
               <TextField name="name" label={tr.name} value={name} onChange={setName} error={errors.name} autoComplete="given-name" placeholder={tr.namePh} />
               <PhoneField label={tr.phone} value={phone} onChange={setPhone} error={errors.phone} />

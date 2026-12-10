@@ -4,12 +4,12 @@ import { useId } from "react";
 import { formatUzPhone } from "@/lib/hooks";
 
 const base =
-  "w-full rounded-[14px] border bg-[color-mix(in_srgb,var(--fg)_4%,transparent)] px-5 py-4 text-[16px] text-[var(--fg)] outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[var(--accent)]";
+  "w-full rounded-[14px] border bg-[color-mix(in_srgb,var(--fg)_4%,transparent)] px-5 py-[clamp(10px,1.7vh,16px)] text-[16px] text-[var(--fg)] outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[var(--accent)]";
 
 export function TextField({ label, value, onChange, error, placeholder, autoComplete, name }: { label: string; value: string; onChange: (v: string) => void; error?: string; placeholder?: string; autoComplete?: string; name: string }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-[clamp(4px,0.9vh,8px)]">
       <label htmlFor={id} className="label !text-[11px] text-[var(--muted)]">
         {label}
       </label>
@@ -26,7 +26,7 @@ export function TextField({ label, value, onChange, error, placeholder, autoComp
 export function PhoneField({ label, value, onChange, error }: { label: string; value: string; onChange: (v: string) => void; error?: string }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-[clamp(4px,0.9vh,8px)]">
       <label htmlFor={id} className="label !text-[11px] text-[var(--muted)]">
         {label}
       </label>
@@ -56,7 +56,7 @@ export function PhoneField({ label, value, onChange, error }: { label: string; v
 export function SelectField({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-[clamp(4px,0.9vh,8px)]">
       <label htmlFor={id} className="label !text-[11px] text-[var(--muted)]">
         {label}
       </label>

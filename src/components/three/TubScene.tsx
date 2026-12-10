@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { useInteraction } from "./Scene3D";
 import { ContactShadows } from "@react-three/drei";
-import { Studio, brandFont, damp, fillet, lathe, mats, ribNormal } from "./studio";
+import { PointerLight, Studio, brandFont, damp, fillet, lathe, mats, ribNormal } from "./studio";
 
 function useLabelTexture() {
   return useMemo(() => {
@@ -115,6 +115,7 @@ export default function TubScene() {
   return (
     <>
       <Studio rimIntensity={6} />
+      <PointerLight intensity={7} />
       <group position-y={-0.2}>
         <group ref={tub} position-y={0.52}>
           <mesh geometry={geo.body} material={m.plastic} />

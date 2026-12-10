@@ -23,7 +23,7 @@ export function Coaches() {
   const scrollBy = (dir: number) => track.current?.scrollBy({ left: dir * (track.current.clientWidth * 0.7), behavior: "smooth" });
 
   return (
-    <section ref={root} id="coaches" className="scroll-mt-4 py-24 lg:py-32" aria-labelledby="coaches-title">
+    <section ref={root} id="coaches" className="screen" aria-labelledby="coaches-title">
       <div className="container-x flex items-end justify-between gap-6">
         <SectionHeading index={10} label={dict.coaches.label} title={dict.coaches.title} accent={dict.coaches.accent} layout="row" />
         <div className="hidden gap-2 sm:flex">
@@ -40,7 +40,7 @@ export function Coaches() {
       <div
         ref={track}
         data-cursor={dict.coaches.drag}
-        className="no-scrollbar mt-14 flex snap-x snap-mandatory gap-5 overflow-x-auto px-[var(--gutter)] pb-4 [scroll-padding-inline:var(--gutter)]"
+        className="no-scrollbar screen-fill mt-[clamp(18px,3.6vh,48px)] flex snap-x snap-mandatory gap-5 overflow-x-auto px-[var(--gutter)] pb-2 [scroll-padding-inline:var(--gutter)]"
         onPointerDown={(e) => {
           if (e.pointerType !== "mouse" || !track.current) return;
           drag.current = { x: e.clientX, left: track.current.scrollLeft, moved: false };
@@ -64,11 +64,11 @@ export function Coaches() {
           if (drag.current?.moved) e.preventDefault();
         }}
       >
-        <div className="flex gap-5" data-reveal-stagger>
+        <div className="flex h-full gap-5" data-reveal-stagger>
           {coaches.map((c) => (
             <article
               key={c.id}
-              className="group relative h-[480px] w-[300px] shrink-0 snap-start overflow-hidden rounded-[28px] sm:w-[340px]"
+              className="group relative h-[min(480px,64svh)] w-[300px] shrink-0 snap-start overflow-hidden rounded-[28px] sm:w-[340px] lg:aspect-[340/480] lg:h-full lg:w-auto"
               onPointerMove={(e) => {
                 if (e.pointerType !== "mouse") return;
                 const r = e.currentTarget.getBoundingClientRect();
@@ -88,7 +88,7 @@ export function Coaches() {
               </div>
             </article>
           ))}
-          <article className="flex h-[480px] w-[300px] shrink-0 snap-start flex-col justify-between rounded-[28px] border border-dashed border-white/20 p-7 sm:w-[340px]">
+          <article className="flex h-[min(480px,64svh)] w-[300px] shrink-0 snap-start flex-col justify-between rounded-[28px] border border-dashed border-white/20 p-7 sm:w-[340px] lg:aspect-[340/480] lg:h-full lg:w-auto">
             <span className="font-accent text-[64px] text-red-500">+</span>
             <div>
               <p className="font-display text-[26px] leading-tight">{dict.coaches.join.t}</p>

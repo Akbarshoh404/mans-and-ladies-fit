@@ -42,7 +42,7 @@ const en = {
     stat1: "1Fit rating",
     stat2: "member ratings",
     stat3: "doors open",
-    drag: "Drag to spin · 3D",
+    drag: "Drag to spin · click to lift",
     scroll: "Scroll",
   },
   marquee: [

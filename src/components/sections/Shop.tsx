@@ -159,84 +159,76 @@ export function Shop() {
   const offTilt = (e: React.PointerEvent<HTMLElement>) => gsap.to(e.currentTarget, { rotateX: 0, rotateY: 0, duration: 0.7, ease: "power3.out" });
 
   return (
-    <section ref={root} id="shop" className="container-x scroll-mt-4 py-24 lg:py-32" aria-labelledby="shop-title">
-      <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-        <SectionHeading index={8} label={dict.shop.label} title={dict.shop.title} accent={dict.shop.accent} layout="row" />
-        <p data-reveal className="max-w-[440px] text-[17px] leading-[1.6] text-bone-200">{dict.shop.body}</p>
-      </div>
-
-      {/* featured 3D turntable */}
-      <div data-reveal className="card relative mt-14 grid overflow-hidden lg:grid-cols-[1fr_1fr]">
-        <div className="absolute -left-20 -top-20 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(227,20,27,0.3),transparent_65%)]" aria-hidden="true" />
-        <div className="relative aspect-square w-full lg:aspect-auto lg:min-h-[560px]">
-          <Scene3D draggable cursor="360°" fallback="/img/gen/whey.png" fallbackAlt="Whey protein tub on a podium" camera={{ position: [0, 0.55, 8.6], fov: 32 }} className="h-full w-full" sizes="(min-width:1024px) 45vw, 100vw">
-            <TubScene />
-          </Scene3D>
-          <span className="chip label pointer-events-none absolute left-6 top-6 !text-[10px] text-bone-50 backdrop-blur-md">⟲ {dict.shop.rotate}</span>
+    <section ref={root} id="shop" className="screen container-x" aria-labelledby="shop-title">
+      <div className="screen-fill grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-8">
+        {/* featured 3D turntable */}
+        <div data-reveal className="card relative flex min-h-0 flex-col overflow-hidden lg:order-none">
+          <div className="absolute -left-20 -top-20 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(227,20,27,0.3),transparent_65%)]" aria-hidden="true" />
+          <div className="relative aspect-square w-full lg:aspect-auto lg:min-h-0 lg:flex-1">
+            <Scene3D draggable cursor="360°" fallback="/img/gen/whey.png" fallbackAlt="Whey protein tub on a podium" camera={{ position: [0, 0.55, 8.6], fov: 32 }} className="h-full w-full" sizes="(min-width:1024px) 45vw, 100vw">
+              <TubScene />
+            </Scene3D>
+            <span className="label pointer-events-none absolute left-5 top-5 w-fit rounded-full bg-red-500 px-3 py-1.5 !text-[10px] text-white">{dict.shop.featured}</span>
+            <span className="chip label pointer-events-none absolute right-5 top-5 !text-[10px] text-bone-50 backdrop-blur-md">⟲ {dict.shop.rotate}</span>
+          </div>
+          <div className="relative flex shrink-0 flex-col gap-[clamp(8px,1.6vh,16px)] border-t border-white/[0.06] p-[clamp(16px,2.8vh,32px)]">
+            <h3 className="flex flex-wrap items-baseline gap-x-3">
+              <span className="font-display text-[clamp(20px,3.2vh,34px)]">{t(products[0].name, locale).toUpperCase()}</span>
+              <span className="font-accent text-[clamp(24px,3.6vh,38px)] text-red-500">{dict.shop.approved}</span>
+            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Flavour">
+                {dict.shop.flavours.map((f, i) => (
+                  <button key={f} type="button" role="radio" aria-checked={flavour === i} onClick={() => setFlavour(i)} className={`label rounded-full px-3.5 py-2 !text-[10px] transition-colors ${flavour === i ? "bg-bone-50 text-ink-950" : "border border-white/15 text-bone-200 hover:text-bone-50"}`}>
+                    {f}
+                  </button>
+                ))}
+              </div>
+              <Button size="sm" onClick={() => add("whey")}>{justAdded === "whey" ? `✓ ${dict.shop.added}` : dict.shop.reserve}</Button>
+            </div>
+          </div>
         </div>
-        <div className="relative flex min-w-0 flex-col justify-center gap-5 p-7 lg:p-12">
-          <span className="label w-fit rounded-full bg-red-500 px-3 py-1.5 !text-[10px] text-white">{dict.shop.featured}</span>
-          <h3>
-            <span className="font-display block text-[clamp(24px,3.6vw,52px)]">{t(products[0].name, locale).toUpperCase()}</span>
-            <span className="font-accent block text-[clamp(28px,3.6vw,52px)] text-red-500">{dict.shop.approved}</span>
-          </h3>
-          <p className="max-w-[460px] text-[16px] leading-[1.6] text-bone-200">{dict.shop.featBody}</p>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Flavour">
-            {dict.shop.flavours.map((f, i) => (
-              <button key={f} type="button" role="radio" aria-checked={flavour === i} onClick={() => setFlavour(i)} className={`label rounded-full px-4 py-2.5 !text-[11px] transition-colors ${flavour === i ? "bg-bone-50 text-ink-950" : "border border-white/15 text-bone-200 hover:text-bone-50"}`}>
+
+        {/* heading, filters, grid */}
+        <div className="flex min-h-0 flex-col">
+          <SectionHeading index={8} label={dict.shop.label} title={dict.shop.title} accent={dict.shop.accent} layout="row" titleClass="!text-[clamp(28px,min(4.6vw,7.4vh),80px)]" accentClass="!text-[clamp(34px,min(5.2vw,8.4vh),92px)]" />
+          <p data-reveal className="mt-[clamp(8px,1.6vh,18px)] max-w-[480px] text-[clamp(14px,1.8vh,16px)] leading-[1.55] text-bone-200">{dict.shop.body}</p>
+          <div className="no-scrollbar -mx-1 mt-[clamp(12px,2.4vh,24px)] flex shrink-0 gap-1.5 overflow-x-auto px-1" role="tablist" aria-label={dict.shop.label}>
+            {dict.shop.filters.map((f, i) => (
+              <button key={f} type="button" role="tab" aria-selected={filter === i} onClick={() => setFilter(i)} className={`label shrink-0 rounded-full px-4 py-2.5 !text-[10px] transition-colors ${filter === i ? "bg-bone-50 text-ink-950" : "border border-white/15 text-bone-200 hover:text-bone-50"}`}>
                 {f}
               </button>
             ))}
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-5">
-            <span className="text-[14px] text-ink-400">{dict.shop.priceAtClub}</span>
-            <Button onClick={() => add("whey")}>{justAdded === "whey" ? `✓ ${dict.shop.added}` : dict.shop.reserve}</Button>
+          <div className="mt-[clamp(10px,2vh,20px)] grid grid-cols-1 gap-3 [perspective:1200px] sm:grid-cols-2 lg:min-h-0 lg:flex-1 lg:auto-rows-[minmax(0,1fr)]">
+            {shown.map((p) => (
+              <article key={p.id} data-product onPointerMove={onTilt} onPointerLeave={offTilt} className="card group flex min-h-0 flex-col overflow-hidden [transform-style:preserve-3d]">
+                <div className="relative aspect-square overflow-hidden bg-ink-950 lg:aspect-auto lg:min-h-0 lg:flex-1">
+                  <Image src={p.img} alt={t(p.name, locale)} fill sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" className="object-cover transition-[scale,rotate] duration-700 ease-[var(--ease-out-expo)] group-hover:rotate-2 group-hover:scale-105" />
+                  {p.tag && <span className={`label absolute left-3 top-3 rounded-full px-2.5 py-1 !text-[9px] ${p.cat === 4 ? "bg-bone-50 text-ink-950" : "bg-red-500 text-white"}`}>{t(p.tag, locale)}</span>}
+                </div>
+                <div className="flex shrink-0 items-center justify-between gap-3 px-4 py-[clamp(8px,1.4vh,14px)]">
+                  <div className="min-w-0">
+                    <h3 className="font-display truncate text-[14px]">{t(p.name, locale).toUpperCase()}</h3>
+                    <p className="truncate text-[12px] text-ink-400">{t(p.desc, locale)}</p>
+                  </div>
+                  <button type="button" onClick={() => add(p.id)} aria-label={`${dict.shop.reserve}: ${t(p.name, locale)}`} className={`keycap grid h-10 w-10 shrink-0 place-items-center rounded-full text-[20px] leading-none text-white ${justAdded === p.id ? "bg-quiet" : "bg-red-500"}`}>
+                    {justAdded === p.id ? "✓" : "+"}
+                  </button>
+                </div>
+              </article>
+            ))}
           </div>
+          <p data-reveal className="mt-[clamp(8px,1.6vh,14px)] shrink-0 text-[12px] text-ink-400">◆ {dict.shop.strip.join("  ◆ ")}</p>
         </div>
       </div>
-
-      {/* filters + grid */}
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
-        <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1" role="tablist" aria-label={dict.shop.label}>
-          {dict.shop.filters.map((f, i) => (
-            <button key={f} type="button" role="tab" aria-selected={filter === i} onClick={() => setFilter(i)} className={`label shrink-0 rounded-full px-5 py-3 !text-[11px] transition-colors ${filter === i ? "bg-bone-50 text-ink-950" : "border border-white/15 text-bone-200 hover:text-bone-50"}`}>
-              {f}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="mt-6 grid grid-cols-1 gap-5 [perspective:1200px] sm:grid-cols-2 lg:grid-cols-4">
-        {shown.map((p) => (
-          <article key={p.id} data-product onPointerMove={onTilt} onPointerLeave={offTilt} className="card group flex flex-col overflow-hidden [transform-style:preserve-3d]">
-            <div className="relative aspect-square overflow-hidden bg-ink-950">
-              <Image src={p.img} alt={t(p.name, locale)} fill sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" className="object-cover transition-[scale,rotate] duration-700 ease-[var(--ease-out-expo)] group-hover:rotate-2 group-hover:scale-105" />
-              {p.tag && <span className={`label absolute left-4 top-4 rounded-full px-2.5 py-1 !text-[10px] ${p.cat === 4 ? "bg-bone-50 text-ink-950" : "bg-red-500 text-white"}`}>{t(p.tag, locale)}</span>}
-            </div>
-            <div className="flex flex-1 flex-col gap-1.5 p-5">
-              <h3 className="font-display text-[17px]">{t(p.name, locale).toUpperCase()}</h3>
-              <p className="text-[13px] text-ink-400">{t(p.desc, locale)}</p>
-              <div className="mt-auto flex items-center justify-between pt-4">
-                <span className="text-[13px] text-bone-200">{dict.shop.priceAtClub}</span>
-                <button type="button" onClick={() => add(p.id)} aria-label={`${dict.shop.reserve}: ${t(p.name, locale)}`} className={`keycap grid h-11 w-11 place-items-center rounded-full text-[22px] leading-none text-white ${justAdded === p.id ? "bg-quiet" : "bg-red-500"}`}>
-                  {justAdded === p.id ? "✓" : "+"}
-                </button>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-      <ul data-reveal className="card mt-5 flex flex-col gap-3 px-7 py-5 text-[14px] text-bone-200 md:flex-row md:justify-between">
-        {dict.shop.strip.map((s) => (
-          <li key={s}>◆ {s}</li>
-        ))}
-      </ul>
 
       {/* floating reservation button */}
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-label={dict.shop.open}
-        className={`fixed bottom-24 right-5 z-40 flex items-center gap-3 rounded-full bg-bone-50 py-3 pl-4 pr-5 text-ink-950 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.6)] transition-[transform,opacity] duration-500 ease-[var(--ease-out-expo)] md:bottom-8 md:right-8 ${count > 0 ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"}`}
+        className={`fixed bottom-24 right-5 z-40 flex items-center gap-3 rounded-full bg-bone-50 py-3 pl-4 pr-5 text-ink-950 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.6)] transition-[translate,opacity] duration-500 ease-[var(--ease-out-expo)] md:bottom-8 md:right-8 ${count > 0 ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"}`}
       >
         <span className="font-display grid h-8 w-8 place-items-center rounded-full bg-red-500 text-[14px] text-white">{count}</span>
         <span className="label !text-[12px]">{dict.shop.cart}</span>

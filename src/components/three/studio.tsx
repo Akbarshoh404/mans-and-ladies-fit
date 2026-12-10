@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
+import { useInteraction } from "./Scene3D";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 /* ------------------------------------------------------------------ */
@@ -52,6 +53,185 @@ export function Studio({ rim = "#ff2a2a", rimIntensity = 6, lady = false, envInt
       <directionalLight position={[4, 1, -5]} intensity={rimIntensity} color={rimColor} />
       <directionalLight position={[-4, 1.5, -5]} intensity={rimIntensity * 0.4} color={rimColor} />
     </>
+  );
+}
+
+/**
+ * A light that follows the pointer in front of the subject, so highlights slide across chrome
+ * and rubber as the mouse moves. Flares on interaction.kick().
+ */
+export function PointerLight({ color = "#ffe9e0", intensity = 9, depth = 2.6, range = [3.2, 2.2] as [number, number] }: { color?: string; intensity?: number; depth?: number; range?: [number, number] }) {
+  const ix = useInteraction();
+  const light = useRef<THREE.PointLight>(null);
+  useFrame((_, dt) => {
+    const l = light.current;
+    if (!l) return;
+    const s = ix.current;
+    l.position.x = damp(l.position.x, s.px * range[0], 6, dt);
+    l.position.y = damp(l.position.y, -s.py * range[1] + 0.4, 6, dt);
+    l.intensity = damp(l.intensity, intensity * (1 + s.pulse * 1.5), 8, dt);
+  });
+  return <pointLight ref={light} position={[0, 0.4, depth]} intensity={intensity} color={color} distance={9} decay={1.4} />;
+}
+
+const dustVert = /* glsl */ `
+  attribute float aSize;
+  attribute vec3 aColor;
+  attribute float aSeed;
+  uniform float uTime;
+  uniform float uPixel;
+  varying vec3 vColor;
+  varying float vAlpha;
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = aSize * uPixel * (6.0 / -mv.z);
+    vColor = aColor;
+    vAlpha = 0.35 + 0.65 * (0.5 + 0.5 * sin(uTime * (0.6 + aSeed) + aSeed * 40.0));
+  }
+`;
+const dustFrag = /* glsl */ `
+  varying vec3 vColor;
+  varying float vAlpha;
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    float a = smoothstep(0.5, 0.0, d);
+    gl_FragColor = vec4(vColor, a * a * vAlpha);
+  }
+`;
+
+/**
+ * Floating chalk dust / embers around a subject. Particles drift and swirl, get pushed away
+ * from the pointer and burst outwards on interaction.kick().
+ */
+export function ChalkDust({ count = 360, radius = [1.4, 3.6] as [number, number], red = 0.22 }: { count?: number; radius?: [number, number]; red?: number }) {
+  const ix = useInteraction();
+  const dpr = useThree((st) => st.viewport.dpr);
+  const pts = useRef<THREE.Points>(null);
+  const data = useMemo(() => {
+    const r = rng(99);
+    const base = new Float32Array(count * 3);
+    const pos = new Float32Array(count * 3);
+    const off = new Float32Array(count * 3);
+    const size = new Float32Array(count);
+    const color = new Float32Array(count * 3);
+    const seed = new Float32Array(count);
+    const white = new THREE.Color("#f5f2ed");
+    const hot = new THREE.Color("#ff2a2a");
+    for (let i = 0; i < count; i++) {
+      const a = r() * Math.PI * 2;
+      const rad = radius[0] + r() * (radius[1] - radius[0]);
+      base[i * 3] = Math.cos(a) * rad;
+      base[i * 3 + 1] = (r() - 0.5) * 3.4;
+      base[i * 3 + 2] = Math.sin(a) * rad * 0.6 - 0.4;
+      size[i] = 0.6 + r() * r() * 3.2;
+      seed[i] = r();
+      (r() < red ? hot : white).toArray(color, i * 3);
+    }
+    pos.set(base);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+    geo.setAttribute("aColor", new THREE.BufferAttribute(color, 3));
+    geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: dustVert,
+      fragmentShader: dustFrag,
+      uniforms: { uTime: { value: 0 }, uPixel: { value: 1 } },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    return { base, pos, off, seed, geo, mat };
+  }, [count, radius, red]);
+
+  // mutable per-frame access goes through a ref (memo values stay immutable for the compiler)
+  const live = useRef(data);
+  useEffect(() => {
+    live.current = data;
+    return () => {
+      data.geo.dispose();
+      data.mat.dispose();
+    };
+  }, [data]);
+
+  const lastPulse = useRef(0);
+  useFrame((st, dt) => {
+    const s = ix.current;
+    const t = st.clock.elapsedTime;
+    const d = live.current;
+    d.mat.uniforms.uTime.value = t;
+    d.mat.uniforms.uPixel.value = dpr;
+    // pointer in scene units on the z = 0 plane (approximate, good enough for a soft push)
+    const mx = s.px * 3.0;
+    const my = -s.py * 1.9;
+    const burst = s.pulse > lastPulse.current + 0.5 ? 1 : 0;
+    lastPulse.current = s.pulse;
+    const { base, pos, off, seed } = d;
+    const k = 1 - Math.exp(-dt * 3);
+    for (let i = 0; i < base.length / 3; i++) {
+      const j = i * 3;
+      const sd = seed[i];
+      // slow orbit + rise, wrapping vertically
+      const ang = t * (0.05 + sd * 0.08);
+      const bx = base[j] * Math.cos(ang) - base[j + 2] * Math.sin(ang) * 0.6;
+      const bz = base[j] * Math.sin(ang) * 0.6 + base[j + 2] * Math.cos(ang);
+      let by = base[j + 1] + ((t * (0.05 + sd * 0.1)) % 3.4);
+      if (by > 1.7) by -= 3.4;
+      // pointer repulsion
+      const dx = bx - mx;
+      const dy = by - my;
+      const d2 = dx * dx + dy * dy + 0.25;
+      const push = 0.55 / d2;
+      let tx = (dx / Math.sqrt(d2)) * push;
+      let ty = (dy / Math.sqrt(d2)) * push;
+      let tz = 0;
+      if (burst) {
+        const len = Math.hypot(bx, by, bz) || 1;
+        off[j] += (bx / len) * (0.8 + sd);
+        off[j + 1] += (by / len) * (0.8 + sd);
+        off[j + 2] += (bz / len) * (0.8 + sd);
+      }
+      tx = Math.max(-1.2, Math.min(1.2, tx));
+      ty = Math.max(-1.2, Math.min(1.2, ty));
+      tz = 0;
+      off[j] += (tx - off[j]) * k;
+      off[j + 1] += (ty - off[j + 1]) * k;
+      off[j + 2] += (tz - off[j + 2]) * k;
+      pos[j] = bx + off[j];
+      pos[j + 1] = by + off[j + 1];
+      pos[j + 2] = bz + off[j + 2];
+    }
+    (d.geo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+    if (pts.current) pts.current.rotation.z = Math.sin(t * 0.1) * 0.05;
+  });
+
+  return <points ref={pts} geometry={data.geo} material={data.mat} frustumCulled={false} />;
+}
+
+/** Soft radial floor shadow (cheap; unlike ContactShadows it ignores particles). */
+export function SoftShadow({ y = -1.4, size = 4, opacity = 0.6, stretch = 1.6 }: { y?: number; size?: number; opacity?: number; stretch?: number }) {
+  const tex = useMemo(
+    () =>
+      cached("softShadow", () => {
+        const [c, ctx] = canvas(256);
+        const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+        g.addColorStop(0, "rgba(0,0,0,1)");
+        g.addColorStop(0.45, "rgba(0,0,0,0.55)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 256, 256);
+        const t = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace;
+        return t;
+      }),
+    [],
+  );
+  return (
+    <mesh position-y={y} rotation-x={-Math.PI / 2} scale={[size * stretch, size, 1]} renderOrder={-1}>
+      <planeGeometry args={[1, 1]} />
+      <meshBasicMaterial map={tex} transparent opacity={opacity} depthWrite={false} toneMapped={false} />
+    </mesh>
   );
 }
 

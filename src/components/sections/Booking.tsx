@@ -110,9 +110,9 @@ export function Booking() {
   const clubName = t(clubs.find((c) => c.slug === effectiveClub)!.name, locale);
 
   return (
-    <section ref={root} id="booking" className="container-x scroll-mt-4 py-24 lg:py-32" aria-labelledby="booking-title">
+    <section ref={root} id="booking" className="screen container-x" aria-labelledby="booking-title">
       <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-        <SectionHeading index={11} label={b.label} title={b.title} accent={b.accent} layout="row" />
+        <SectionHeading index={11} label={b.label} title={b.title} accent={b.accent} layout="row" titleClass="!text-[clamp(28px,min(5vw,7vh),84px)]" accentClass="!text-[clamp(34px,min(5.8vw,8vh),96px)]" />
         <div data-reveal role="radiogroup" aria-label={b.label} className="flex w-fit gap-1.5 rounded-full bg-white/[0.06] p-1.5">
           {(["personal", "group"] as const).map((k) => (
             <button
@@ -133,11 +133,11 @@ export function Booking() {
         </div>
       </div>
 
-      <div className="mt-14 grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)_minmax(0,0.85fr)]" data-reveal-stagger>
+      <div className="screen-fill mt-[clamp(16px,3vh,40px)] grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)_minmax(0,0.9fr)]" data-reveal-stagger>
         {/* step 1 */}
-        <div className="card flex flex-col gap-4 p-6 lg:p-7">
+        <div className="card flex min-h-0 flex-col gap-[clamp(8px,1.6vh,16px)] p-6 lg:p-[clamp(16px,2.4vh,28px)]">
           <p className="label !text-[11px] text-ink-400">01 · {kind === "personal" ? b.step1 : b.step1Group}</p>
-          <div data-lenis-prevent className="no-scrollbar flex max-h-[330px] flex-col gap-2.5 overflow-y-auto" role="radiogroup" aria-label={kind === "personal" ? b.step1 : b.step1Group}>
+          <div data-lenis-prevent className="no-scrollbar flex max-h-[330px] flex-col gap-2 overflow-y-auto lg:max-h-none lg:min-h-0 lg:flex-1" role="radiogroup" aria-label={kind === "personal" ? b.step1 : b.step1Group}>
             {options.map((o) => {
               const on = o.id === current.id;
               return (
@@ -150,7 +150,7 @@ export function Booking() {
                     setWho(o.id);
                     setSlot(null);
                   }}
-                  className={`flex items-center gap-3.5 rounded-2xl border p-3 text-left transition-colors ${on ? (o.lady ? "border-lady-500/80 bg-lady-500/10" : "border-red-500/80 bg-red-500/10") : "border-white/10 bg-white/[0.03] hover:border-white/25"}`}
+                  className={`flex shrink-0 items-center gap-3.5 rounded-2xl border p-[clamp(6px,1.1vh,12px)] text-left transition-colors ${on ? (o.lady ? "border-lady-500/80 bg-lady-500/10" : "border-red-500/80 bg-red-500/10") : "border-white/10 bg-white/[0.03] hover:border-white/25"}`}
                 >
                   {o.img ? (
                     <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full">
@@ -171,7 +171,7 @@ export function Booking() {
         </div>
 
         {/* step 2 */}
-        <div className="card flex flex-col gap-5 p-6 lg:p-7">
+        <div className="card flex min-h-0 flex-col gap-[clamp(10px,2vh,20px)] overflow-hidden p-6 lg:p-[clamp(16px,2.4vh,28px)]">
           <div className="flex items-center justify-between gap-3">
             <p className="label !text-[11px] text-ink-400">02 · {b.step2}</p>
             <p className="label !text-[11px] capitalize text-bone-200">{day ? `${monthFmt.format(new Date(Date.UTC(day.y, day.m, day.d)))} ${day.y}` : " "}</p>
@@ -190,7 +190,7 @@ export function Booking() {
                     setDayIdx(i);
                     setSlot(null);
                   }}
-                  className={`keycap flex flex-col items-center gap-1 rounded-xl py-2.5 ${on ? "bg-bone-50 text-ink-950" : "bg-white/[0.06] text-bone-50"}`}
+                  className={`keycap flex flex-col items-center gap-1 rounded-xl py-[clamp(6px,1.2vh,10px)] ${on ? "bg-bone-50 text-ink-950" : "bg-white/[0.06] text-bone-50"}`}
                 >
                   <span className={`label !text-[9px] ${on ? "text-ink-700" : "text-ink-400"}`}>{d ? dict.live.days[d.wd] : "··"}</span>
                   <span className="font-display tabular text-[19px] leading-none">{d ? d.d : "–"}</span>
@@ -214,7 +214,7 @@ export function Booking() {
                     setSlot(s);
                     setErrors((e) => ({ ...e, slot: undefined }));
                   }}
-                  className={`keycap tabular rounded-xl py-3.5 text-[15px] font-medium ${on ? `${accentBg} text-white` : disabled ? "cursor-not-allowed bg-white/[0.02] text-ink-500 line-through !shadow-none" : "bg-white/[0.06] text-bone-50 hover:bg-white/[0.1]"}`}
+                  className={`keycap tabular rounded-xl py-[clamp(8px,1.6vh,14px)] text-[15px] font-medium ${on ? `${accentBg} text-white` : disabled ? "cursor-not-allowed bg-white/[0.02] text-ink-500 line-through !shadow-none" : "bg-white/[0.06] text-bone-50 hover:bg-white/[0.1]"}`}
                 >
                   {s}
                 </button>
@@ -230,33 +230,33 @@ export function Booking() {
         </div>
 
         {/* step 3: 3D ticket */}
-        <div className="[perspective:1200px]" onPointerMove={tilt} onPointerLeave={() => ticket.current && gsap.to(ticket.current, { rotateX: 0, rotateY: 0, duration: 0.8 })}>
-          <div ref={ticket} className="relative h-full min-h-[700px] [transform-style:preserve-3d]">
+        <div className="min-h-0 [perspective:1200px]" onPointerMove={tilt} onPointerLeave={() => ticket.current && gsap.to(ticket.current, { rotateX: 0, rotateY: 0, duration: 0.8 })}>
+          <div ref={ticket} className="relative h-full min-h-[600px] [transform-style:preserve-3d] lg:min-h-0">
             <div className="relative h-full transition-transform duration-[900ms] ease-[var(--ease-in-out-quart)] [transform-style:preserve-3d]" style={{ transform: state === "done" ? "rotateY(180deg)" : "rotateY(0deg)" }}>
               {/* front */}
-              <div className="absolute inset-0 flex flex-col gap-3.5 rounded-[24px] bg-bone-50 p-6 text-ink-950 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.7)] [backface-visibility:hidden] lg:p-7" inert={state === "done"}>
+              <div className="absolute inset-0 flex flex-col gap-[clamp(6px,1.3vh,14px)] overflow-hidden rounded-[24px] bg-bone-50 p-6 text-ink-950 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.7)] [backface-visibility:hidden] lg:p-[clamp(16px,2.4vh,28px)]" inert={state === "done"}>
                 <p className="label !text-[11px] text-ink-500">03 · {b.step3}</p>
                 <div>
-                  <p className="font-display text-[26px] leading-none">{day ? `${dict.live.days[day.wd]} ${day.d}` : "—"}</p>
-                  <p className={`font-accent mt-1 text-[40px] ${lady ? "text-lady-500" : "text-red-500"}`}>{slot ?? "--:--"}</p>
+                  <p className="font-display text-[clamp(20px,3vh,26px)] leading-none">{day ? `${dict.live.days[day.wd]} ${day.d}` : "—"}</p>
+                  <p className={`font-accent mt-1 text-[clamp(28px,4.6vh,40px)] ${lady ? "text-lady-500" : "text-red-500"}`}>{slot ?? "--:--"}</p>
                 </div>
-                <dl className="grid gap-2.5 text-[14px]">
+                <dl className="grid grid-cols-3 gap-x-3 text-[13px] [&_dd]:truncate">
                   <div><dt className="label !text-[10px] text-ink-400">{kind === "personal" ? b.coach : b.classLabel}</dt><dd className="font-medium">{kind === "personal" ? current.sub : current.label}</dd></div>
                   <div><dt className="label !text-[10px] text-ink-400">{b.club}</dt><dd className="font-medium">{clubName}</dd></div>
                   <div><dt className="label !text-[10px] text-ink-400">{b.price}</dt><dd className="font-medium">{b.priceVal}</dd></div>
                 </dl>
-                <div className="relative -mx-6 my-1 border-t-2 border-dashed border-ink-950/20 lg:-mx-7" aria-hidden="true">
+                <div className="relative -mx-6 my-1 shrink-0 border-t-2 border-dashed border-ink-950/20 lg:-mx-[clamp(16px,2.4vh,28px)]" aria-hidden="true">
                   <span className="absolute -left-3 -top-3 h-6 w-6 rounded-full bg-ink-950" />
                   <span className="absolute -right-3 -top-3 h-6 w-6 rounded-full bg-ink-950" />
                 </div>
-                <div className="theme-lady flex flex-col gap-3 [--bg:#F5F2ED]">
+                <div className="theme-lady flex flex-col gap-[clamp(6px,1.2vh,12px)] [--bg:#F5F2ED]">
                   <TextField name="name" label={b.name} value={name} onChange={setName} error={errors.name} autoComplete="given-name" placeholder={dict.trial.namePh} />
                   <PhoneField label={b.phone} value={phone} onChange={setPhone} error={errors.phone} />
                 </div>
                 <Button onClick={confirm} disabled={state === "sending"} variant={lady ? "lady" : "primary"} className="mt-auto w-full">
                   {state === "sending" ? b.confirming : b.confirm}
                 </Button>
-                {state === "error" ? <p className="text-[13px] text-red-500" role="alert">{dict.trial.error}</p> : <p className="text-[12px] text-ink-500">{b.note}</p>}
+                {state === "error" ? <p className="text-[13px] text-red-500" role="alert">{dict.trial.error}</p> : <p className="text-[12px] text-ink-500 lg:[@media(max-height:860px)]:hidden">{b.note}</p>}
               </div>
               {/* back */}
               <div className={`absolute inset-0 flex flex-col items-center justify-center gap-5 rounded-[24px] p-7 text-center text-white [backface-visibility:hidden] [transform:rotateY(180deg)] ${accentBg}`} inert={state !== "done"} aria-live="polite">

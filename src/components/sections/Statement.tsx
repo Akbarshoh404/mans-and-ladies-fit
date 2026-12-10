@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
+import { Marquee } from "./Marquee";
 
 const pillCls: Record<string, string> = {
   r: "bg-red-500 text-bone-50 -rotate-2",
@@ -42,12 +43,12 @@ export function Statement() {
   );
 
   return (
-    <section ref={root} className="relative flex min-h-[100svh] flex-col justify-center py-24" aria-labelledby="statement-label">
-      <p id="statement-label" className="label section-label container-x absolute top-24">
+    <section ref={root} className="screen justify-center overflow-hidden !pb-[clamp(150px,24vh,210px)]" aria-labelledby="statement-label">
+      <p id="statement-label" className="label section-label container-x absolute top-[calc(var(--nav-h)+12px)]">
         <span className="mr-3 tabular">( 01 )</span>
         {dict.statement.label}
       </p>
-      <p className="container-x mx-auto flex max-w-[1240px] flex-col items-center gap-[0.12em] text-center font-display text-[clamp(22px,5.6vw,86px)] leading-[1.08]">
+      <p className="container-x mx-auto flex max-w-[1240px] flex-col items-center gap-[0.12em] text-center font-display text-[clamp(22px,min(4.4vw,5.6vh),72px)] leading-[1.1]">
         {dict.statement.lines.map((line, li) => (
           <span key={li} className="flex flex-wrap items-center justify-center gap-x-[0.28em] gap-y-[0.1em]">
             {line.map(([word, kind], wi) =>
@@ -64,6 +65,7 @@ export function Statement() {
           </span>
         ))}
       </p>
+      <Marquee className="!absolute inset-x-0 bottom-0" />
     </section>
   );
 }

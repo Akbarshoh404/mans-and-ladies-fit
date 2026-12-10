@@ -1,111 +1,92 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { ContactShadows } from "@react-three/drei";
 import { useInteraction } from "./Scene3D";
-import { Studio, brandFont, damp, decal, drawFF, fillet, knurlNormal, lathe, mats } from "./studio";
+import { ChalkDust, PointerLight, SoftShadow, Studio, damp, fillet, ironRoughness, knurlNormal, lathe, mats, rubberNormal } from "./studio";
 
-const R = 0.62; // hex circumradius
-const DEPTH = 0.68; // straight part of the head; bevel adds 2 × 0.05
-const HEAD_X = 1.25;
-const INNER = HEAD_X - DEPTH / 2 - 0.05; // inner face of a head
+/* Proportions follow the Figma cover render: big chamfered hex heads, short thick handle. */
+const R = 0.74; // hex circumradius
+const DEPTH = 0.6; // straight part of the head; the chamfer adds 2 × CH
+const CH = 0.085; // chamfer size on both faces
+const HALF_GRIP = 0.5; // half length of the knurled zone
+const BAND = 0.05; // smooth chrome band between knurl and collars
+const C1 = 0.06; // first collar step
+const C2 = 0.05; // second collar step (against the head)
+const INNER = HALF_GRIP + BAND + C1 + C2; // inner face of a head
+const HEAD_X = INNER + CH + DEPTH / 2; // head centre
+const HANDLE_R = 0.158;
 
-/** Hexagon with rounded corners and a flat base, like a real rubber hex dumbbell. */
+/** Hexagon with softly rounded corners. */
 function hexShape(radius: number, round: number) {
-  const pts = Array.from({ length: 6 }, (_, i) => new THREE.Vector2(Math.cos((i * Math.PI) / 3) * radius, Math.sin((i * Math.PI) / 3) * radius));
+  const pts = Array.from({ length: 6 }, (_, i) => new THREE.Vector2(Math.cos((i * Math.PI) / 3 + Math.PI / 6) * radius, Math.sin((i * Math.PI) / 3 + Math.PI / 6) * radius));
   const k = round / radius;
-  const s = new THREE.Shape();
-  pts.forEach((p, i) => {
-    const prev = pts[(i + 5) % 6];
-    const next = pts[(i + 1) % 6];
-    const a = p.clone().lerp(prev, k);
-    const b = p.clone().lerp(next, k);
-    if (i === 0) s.moveTo(a.x, a.y);
-    else s.lineTo(a.x, a.y);
-    s.quadraticCurveTo(p.x, p.y, b.x, b.y);
+  const sh = new THREE.Shape();
+  pts.forEach((pt, i) => {
+    const a = pt.clone().lerp(pts[(i + 5) % 6], k);
+    const b = pt.clone().lerp(pts[(i + 1) % 6], k);
+    if (i === 0) sh.moveTo(a.x, a.y);
+    else sh.lineTo(a.x, a.y);
+    sh.quadraticCurveTo(pt.x, pt.y, b.x, b.y);
   });
-  s.closePath();
-  return s;
+  sh.closePath();
+  return sh;
 }
 
+/** Rubber hex head: straight prism + wide chamfer on both faces (axis = z, centred). */
 function headGeometry() {
-  const g = new THREE.ExtrudeGeometry(hexShape(R, 0.09), {
+  const g = new THREE.ExtrudeGeometry(hexShape(R - CH, 0.07), {
     depth: DEPTH,
     bevelEnabled: true,
-    bevelThickness: 0.05,
-    bevelSize: 0.045,
-    bevelSegments: 5,
-    curveSegments: 6,
+    bevelThickness: CH,
+    bevelSize: CH,
+    bevelOffset: 0,
+    bevelSegments: 4,
+    curveSegments: 10,
   });
   g.translate(0, 0, -DEPTH / 2);
-  // Cap UVs come out in shape units; remap group 0 (caps) to 0..1 so the face decal fits.
-  const uv = g.attributes.uv as THREE.BufferAttribute;
-  const caps = g.groups[0];
-  const span = (R + 0.06) * 2;
-  for (let i = caps.start; i < caps.start + caps.count; i++) uv.setXY(i, uv.getX(i) / span + 0.5, uv.getY(i) / span + 0.5);
-  uv.needsUpdate = true;
   g.computeVertexNormals();
   return g;
 }
 
-/** Face artwork: FF mark + weight, embossed and painted. */
-function useFaceDecal() {
-  return useMemo(
-    () =>
-      decal(
-        "dumbbell-face",
-        512,
-        (ctx, s) => {
-          ctx.fillStyle = "#fff";
-          drawFF(ctx, s / 2 - 68, s * 0.24, 2);
-          ctx.textAlign = "center";
-          ctx.textBaseline = "alphabetic";
-          ctx.font = `400 ${s * 0.2}px ${brandFont("display")}`;
-          ctx.fillText("22.5", s / 2, s * 0.66);
-          ctx.font = `italic 900 ${s * 0.09}px ${brandFont("accent")}`;
-          ctx.fillText("KG", s / 2, s * 0.78);
-          ctx.lineWidth = 6;
-          ctx.strokeStyle = "#fff";
-          ctx.beginPath();
-          ctx.arc(s / 2, s / 2, s * 0.41, 0, Math.PI * 2);
-          ctx.stroke();
-        },
-        "#cfcfd4",
-        5,
-        "#151517",
-      ),
-    [],
-  );
-}
-
-/** Hex dumbbell: beveled rubber heads with embossed faces, knurled chrome handle, machined collars. */
+/** Hex dumbbell modelled on the cover render: textured rubber heads, knurled chrome handle, stepped collars. */
 export function Dumbbell({ scale = 1 }: { scale?: number }) {
-  const face = useFaceDecal();
   const m = useMemo(() => {
-    const cap = mats.rubber("#ffffff");
-    cap.map = face.map;
-    cap.normalMap = face.normal;
-    cap.normalScale.set(1.2, 1.2);
+    const grain = rubberNormal().clone();
+    grain.repeat.set(2.4, 2.4);
+    grain.needsUpdate = true;
+    const rubber = new THREE.MeshPhysicalMaterial({
+      color: "#161618",
+      roughness: 0.82,
+      metalness: 0,
+      normalMap: grain,
+      normalScale: new THREE.Vector2(0.75, 0.75),
+      roughnessMap: ironRoughness(),
+      sheen: 0.35,
+      sheenColor: new THREE.Color("#4a4a52"),
+      sheenRoughness: 0.7,
+    });
     return {
-      cap,
-      side: mats.rubber(),
-      knurl: mats.chrome(knurlNormal(26, 4)),
-      chrome: mats.chrome(),
-      red: mats.red(),
+      rubber,
+      knurl: new THREE.MeshPhysicalMaterial({ color: "#d9dbe0", metalness: 1, roughness: 0.34, normalMap: knurlNormal(34, 5), normalScale: new THREE.Vector2(1.4, 1.4) }),
+      chrome: new THREE.MeshPhysicalMaterial({ color: "#eceef2", metalness: 1, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05 }),
+      satin: new THREE.MeshPhysicalMaterial({ color: "#c4c7cd", metalness: 1, roughness: 0.22 }),
     };
-  }, [face]);
+  }, []);
 
   const geo = useMemo(() => {
-    const grip = 0.56;
+    const f = 0.012; // edge fillet on machined parts
+    const ring = (r0: number, r1: number, w: number) =>
+      lathe([[r0, 0], [r1 - f, 0], ...fillet(r1 - f, f, f, -Math.PI / 2, 0, 3), ...fillet(r1 - f, w - f, f, 0, Math.PI / 2, 3), [r0, w]], 96);
     return {
       head: headGeometry(),
-      // knurled grip zone
-      grip: new THREE.CylinderGeometry(0.128, 0.128, grip * 2, 48, 1, true),
-      // smooth shaft ends that flare into the collars
-      shaftEnd: lathe([[0.128, 0], [0.128, INNER - grip - 0.06], ...fillet(0.128 + 0.05, INNER - grip - 0.06, 0.05, Math.PI, Math.PI * 0.5, 4).map(([r, y]) => [r, y] as [number, number]), [0.2, INNER - grip - 0.01], [0.2, INNER - grip]], 48),
-      collar: lathe([[0.15, 0], [0.205, 0], ...fillet(0.205, 0.02, 0.02, -Math.PI / 2, 0, 3), [0.225, 0.1], ...fillet(0.205, 0.1, 0.02, 0, Math.PI / 2, 3), [0.15, 0.12]], 64),
+      grip: new THREE.CylinderGeometry(HANDLE_R, HANDLE_R, HALF_GRIP * 2, 96, 1, true),
+      band: new THREE.CylinderGeometry(HANDLE_R + 0.004, HANDLE_R + 0.004, BAND, 96, 1, true),
+      c1: ring(HANDLE_R, 0.205, C1),
+      c2: ring(HANDLE_R, 0.245, C2),
+      // steel hub visible where the handle enters the rubber
+      hub: ring(0.12, 0.27, 0.012),
     };
   }, []);
 
@@ -114,16 +95,12 @@ export function Dumbbell({ scale = 1 }: { scale?: number }) {
       <mesh rotation-z={Math.PI / 2} geometry={geo.grip} material={m.knurl} />
       {[-1, 1].map((s) => (
         <group key={s}>
-          {/* head: two-material extrude — [caps, sides] */}
-          <mesh position-x={s * HEAD_X} rotation-y={(s * Math.PI) / 2} geometry={geo.head} material={[m.cap, m.side]} />
-          {/* shaft from the grip edge to the head (lathe runs along +y; rotate onto ±x) */}
-          <mesh position-x={s * 0.56} rotation-z={-s * (Math.PI / 2)} geometry={geo.shaftEnd} material={m.chrome} />
-          {/* collar seated against the head */}
-          <mesh position-x={s * (INNER - 0.12)} rotation-z={-s * (Math.PI / 2)} geometry={geo.collar} material={m.chrome} />
-          {/* thin brand-red ring between collar and grip */}
-          <mesh position-x={s * 0.575} rotation-z={Math.PI / 2} material={m.red}>
-            <cylinderGeometry args={[0.136, 0.136, 0.025, 48]} />
-          </mesh>
+          <mesh position-x={s * HEAD_X} rotation-y={Math.PI / 2} geometry={geo.head} material={m.rubber} />
+          <mesh position-x={s * (HALF_GRIP + BAND / 2)} rotation-z={Math.PI / 2} geometry={geo.band} material={m.chrome} />
+          {/* lathe runs along +y: rotate onto ±x so each ring starts at its inner edge */}
+          <mesh position-x={s * (HALF_GRIP + BAND)} rotation-z={-s * (Math.PI / 2)} geometry={geo.c1} material={m.chrome} />
+          <mesh position-x={s * (HALF_GRIP + BAND + C1)} rotation-z={-s * (Math.PI / 2)} geometry={geo.c2} material={m.satin} />
+          <mesh position-x={s * (INNER - 0.002)} rotation-z={-s * (Math.PI / 2)} geometry={geo.hub} material={m.satin} />
         </group>
       ))}
     </group>
@@ -133,29 +110,80 @@ export function Dumbbell({ scale = 1 }: { scale?: number }) {
 export default function DumbbellScene() {
   const ix = useInteraction();
   const group = useRef<THREE.Group>(null);
+  const inner = useRef<THREE.Group>(null);
+  const rings = useRef<THREE.Group>(null);
+  const ringMat = useMemo(() => mats.glow("#ff1a22", 2.2), []);
+  const ringLive = useRef(ringMat);
+  useEffect(() => {
+    ringLive.current = ringMat;
+  }, [ringMat]);
+  const ringMat2 = useMemo(() => new THREE.MeshBasicMaterial({ color: "#f5f2ed", transparent: true, opacity: 0.18, toneMapped: false }), []);
+  const hovered = useRef(false);
+  const hoverAmt = useRef(0);
   const t0 = useRef(0);
 
   useFrame((_, dt) => {
     const g = group.current;
-    if (!g) return;
+    const gi = inner.current;
+    if (!g || !gi) return;
     const s = ix.current;
     t0.current += dt;
-    const spin = s.step(dt, 0.25, 3);
+    hoverAmt.current = damp(hoverAmt.current, hovered.current ? 1 : 0, 6, dt);
+    const spin = s.step(dt, 0.25 + hoverAmt.current * 0.5, 3);
     const p = s.progress; // 0..1 hero scroll
-    g.rotation.y = spin;
-    g.rotation.z = damp(g.rotation.z, -0.42 + p * 1.1 + s.py * 0.12, 4, dt);
-    g.rotation.x = damp(g.rotation.x, 0.25 + s.px * 0.15, 4, dt);
-    g.position.y = Math.sin(t0.current * 1.2) * 0.06 - p * 1.6;
-    g.scale.setScalar(1 + Math.sin(p * Math.PI) * 0.12 - p * 0.15);
+    const pulse = s.pulse;
+
+    // the bell turns to "look" at the pointer, on top of its spin
+    gi.rotation.y = spin;
+    g.rotation.y = damp(g.rotation.y, s.px * 0.55, 4, dt);
+    g.rotation.z = damp(g.rotation.z, 0.4 - p * 1.1 + s.py * 0.25, 4, dt);
+    g.rotation.x = damp(g.rotation.x, 0.25 + s.py * 0.35, 4, dt);
+    g.position.x = damp(g.position.x, s.px * 0.35, 3, dt);
+    g.position.y = damp(g.position.y, Math.sin(t0.current * 1.2) * 0.06 - p * 1.6 - s.py * 0.18 + Math.sin(pulse * Math.PI) * 0.35, 8, dt);
+    const sc = 1 + Math.sin(p * Math.PI) * 0.12 - p * 0.15 + hoverAmt.current * 0.06;
+    // squash & stretch on click
+    const squash = Math.sin(pulse * Math.PI * 3) * pulse * 0.08;
+    g.scale.set(sc * (1 + squash), sc * (1 - squash), sc * (1 + squash));
+
+    const r = rings.current;
+    if (r) {
+      r.rotation.z += dt * (0.15 + hoverAmt.current * 0.6 + pulse * 3);
+      r.rotation.x = damp(r.rotation.x, 1.15 + s.py * 0.3, 3, dt);
+      r.rotation.y = damp(r.rotation.y, s.px * 0.4, 3, dt);
+      r.position.y = g.position.y * 0.6;
+      const rs = 1 + pulse * 0.25 + hoverAmt.current * 0.05;
+      r.scale.setScalar(rs * (1 - p * 0.3));
+      ringLive.current.emissiveIntensity = 2.2 + pulse * 6 + hoverAmt.current * 2;
+    }
   });
 
   return (
     <>
-      <Studio />
-      <group ref={group}>
-        <Dumbbell />
+      <Studio rimIntensity={9} envIntensity={0.6} />
+      <PointerLight intensity={10} />
+      <group ref={rings}>
+        <mesh material={ringMat}>
+          <torusGeometry args={[2.05, 0.008, 8, 220]} />
+        </mesh>
+        <mesh rotation-x={0.35} material={ringMat2}>
+          <torusGeometry args={[2.4, 0.004, 6, 220]} />
+        </mesh>
+        {/* orbiting marker on the red ring */}
+        <mesh position-x={2.05} material={ringMat}>
+          <sphereGeometry args={[0.045, 16, 12]} />
+        </mesh>
       </group>
-      <ContactShadows position={[0, -1.35, 0]} scale={6} blur={2.6} far={2.4} opacity={0.55} resolution={256} color="#000000" />
+      <group ref={group}>
+        <group
+          ref={inner}
+          onPointerOver={() => (hovered.current = true)}
+          onPointerOut={() => (hovered.current = false)}
+        >
+          <Dumbbell />
+        </group>
+      </group>
+      <ChalkDust />
+      <SoftShadow y={-1.55} size={2.6} stretch={1.9} opacity={0.55} />
     </>
   );
 }

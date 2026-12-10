@@ -44,7 +44,7 @@ const uz: Dict = {
     stat1: "1Fit reytingi",
     stat2: "baholar",
     stat3: "ochilish",
-    drag: "Aylantiring · 3D",
+    drag: "Aylantiring · bosib ko‘taring",
     scroll: "Pastga",
   },
   marquee: [

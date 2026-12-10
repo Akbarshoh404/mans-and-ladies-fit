@@ -1,7 +1,6 @@
 import { isLocale, type Locale } from "@/i18n/config";
 import { faq, clubs } from "@/lib/data";
 import { Hero } from "@/components/sections/Hero";
-import { Marquee } from "@/components/sections/Marquee";
 import { Statement } from "@/components/sections/Statement";
 import { LoadBar } from "@/components/sections/LoadBar";
 import { Clubs } from "@/components/sections/Clubs";
@@ -43,7 +42,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Hero />
-      <Marquee />
       <Statement />
       <LoadBar />
       <Clubs />

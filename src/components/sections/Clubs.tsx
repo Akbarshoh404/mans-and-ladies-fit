@@ -44,8 +44,8 @@ function ClubCard({ club, count }: { club: Club; count: number | null }) {
   const onLeave = () => card.current && gsap.to(card.current, { rotateY: 0, rotateX: 0, duration: 0.8, ease: "power3.out" });
 
   return (
-    <article ref={card} onPointerMove={onMove} onPointerLeave={onLeave} className="card group relative flex flex-col overflow-hidden [transform-style:preserve-3d]">
-      <div className="relative aspect-[424/380] overflow-hidden">
+    <article ref={card} onPointerMove={onMove} onPointerLeave={onLeave} className="card group relative flex min-h-0 flex-col overflow-hidden [transform-style:preserve-3d]">
+      <div className="relative aspect-[424/380] overflow-hidden lg:aspect-auto lg:min-h-0 lg:flex-1">
         <div data-parallax className="absolute inset-x-0 -bottom-[8%] -top-[8%]">
           <Image
             src={club.photo}
@@ -72,15 +72,15 @@ function ClubCard({ club, count }: { club: Club; count: number | null }) {
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-6 lg:p-7">
-        <h3 className="font-display text-[28px] lg:text-[30px]">
+      <div className="flex flex-col gap-[clamp(6px,1.2vh,12px)] p-6 lg:shrink-0 lg:p-[clamp(16px,2.6vh,28px)]">
+        <h3 className="font-display text-[clamp(22px,3.2vh,30px)]">
           <Link href={`/${locale}/clubs/${club.slug}`} className="after:absolute after:inset-0 after:content-['']">
             {club.short}
           </Link>
         </h3>
         <p className="text-[15px] text-bone-200">{t(club.address, locale)}</p>
         <OpenBadge club={club} now={now} />
-        <div className="relative z-10 mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-3">
+        <div className="relative z-10 mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-[clamp(4px,1vh,12px)]">
           <a href={yandexSearch(club.mapQuery)} target="_blank" rel="noopener noreferrer" className={`label !text-[12px] ${accent} hover:underline`}>
             {dict.clubs.route} ↗
           </a>
@@ -125,17 +125,17 @@ export function Clubs() {
   );
 
   return (
-    <section ref={root} id="clubs" className="container-x scroll-mt-4 py-24 lg:py-32" aria-labelledby="clubs-title">
+    <section ref={root} id="clubs" className="screen container-x" aria-labelledby="clubs-title">
       <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
         <SectionHeading index={3} label={dict.clubs.label} title={dict.clubs.title} accent={dict.clubs.accent} accentClass="!text-bone-200" />
         <div className="max-w-[440px]" data-reveal>
-          <p className="text-[17px] leading-[1.6] text-bone-200">{dict.clubs.body}</p>
-          <Button href={yandexSearch("Men's Fit Ташкент")} variant="ghost" className="mt-6">
+          <p className="text-[clamp(15px,1.9vh,17px)] leading-[1.6] text-bone-200">{dict.clubs.body}</p>
+          <Button href={yandexSearch("Men's Fit Ташкент")} variant="ghost" className="mt-[clamp(12px,2.4vh,24px)]">
             {dict.clubs.map}
           </Button>
         </div>
       </div>
-      <div className="mt-14 grid gap-6 [perspective:1200px] sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
+      <div className="screen-fill mt-[clamp(20px,4vh,56px)] grid gap-6 [perspective:1200px] sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
         {clubs.map((c) => (
           <ClubCard key={c.slug} club={c} count={data ? (data.find((o) => o.slug === c.slug)?.count ?? null) : null} />
         ))}

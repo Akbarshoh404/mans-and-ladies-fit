@@ -14,13 +14,13 @@ export function Split() {
     { lady: true, href: `/${locale}/lady-fit`, img: "/img/gen/lady.png", title: dict.split.ladyTitle, accent: dict.split.ladyAccent, list: dict.split.ladyList, cta: dict.split.ladyCta, alt: "Lady Fit member training" },
   ];
   return (
-    <section className="group/split flex flex-col md:h-[min(92vh,900px)] md:flex-row" aria-label={`${dict.common.menFit} / ${dict.common.ladyFit}`}>
+    <section className="group/split flex min-h-[100svh] w-full flex-col md:h-[100svh] md:flex-row" aria-label={`${dict.common.menFit} / ${dict.common.ladyFit}`}>
       {halves.map((h) => (
         <Link
           key={h.title}
           href={h.href}
           data-cursor={h.lady ? "LADY" : "MEN’S"}
-          className="group/half relative flex h-[min(86svh,640px)] flex-col justify-end overflow-hidden p-[var(--gutter)] transition-[flex-grow,filter] duration-700 ease-[var(--ease-in-out-quart)] md:h-auto md:flex-1 md:hover:flex-[1.6] md:group-hover/split:[&:not(:hover)]:grayscale-[0.7] md:group-hover/split:[&:not(:hover)]:brightness-75"
+          className="group/half relative flex min-h-[50svh] flex-1 flex-col justify-end overflow-hidden p-[var(--gutter)] transition-[flex-grow,filter] duration-700 ease-[var(--ease-in-out-quart)] md:h-auto md:flex-1 md:hover:flex-[1.6] md:group-hover/split:[&:not(:hover)]:grayscale-[0.7] md:group-hover/split:[&:not(:hover)]:brightness-75"
         >
           <Image src={h.img} alt={h.alt} fill sizes="(min-width: 768px) 62vw, 100vw" className={`object-cover transition-[scale] duration-[1.4s] ease-[var(--ease-out-expo)] group-hover/half:scale-105 ${h.lady ? "object-[50%_20%]" : ""}`} />
           <div className={`absolute inset-0 ${h.lady ? "bg-gradient-to-b from-ink-950/10 via-ink-950/30 to-ink-950/95" : "bg-gradient-to-b from-ink-950/40 via-ink-950/50 to-ink-950/95"}`} />
@@ -29,7 +29,7 @@ export function Split() {
             <Logo lady={h.lady} />
           </div>
           <div className="relative">
-            <p className="font-display text-[clamp(52px,10vw,150px)] leading-[0.9]">{h.title}</p>
+            <p className="font-display text-[clamp(52px,min(10vw,16vh),150px)] leading-[0.9]">{h.title}</p>
             <p className={`font-accent mt-1 text-[clamp(34px,4.4vw,64px)] ${h.lady ? "text-lady-500" : "text-red-500"}`}>{h.accent}</p>
             <p className="label mt-5 !text-[11px] text-bone-200">{h.list}</p>
             <span className={`btn ${h.lady ? "btn-lady" : "btn-primary"} mt-7`}>

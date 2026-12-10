@@ -16,19 +16,19 @@ export function SectionHeading({ index, label, title, accent, layout = "stack", 
   const H = as;
   return (
     <div className={className}>
-      <p className="label section-label mb-5" data-reveal>
+      <p className="label section-label mb-[clamp(10px,2vh,20px)]" data-reveal>
         {index !== undefined && <span className="mr-3 tabular">( {String(index).padStart(2, "0")} )</span>}
         {label}
       </p>
       <H className={`flex flex-col ${layout === "row" ? "lg:flex-row lg:flex-wrap lg:items-end lg:gap-x-6" : ""}`}>
         <span className="split-line">
-          <span data-reveal-line className={`font-display block text-[clamp(24px,7.2vw,104px)] ${titleClass}`}>
+          <span data-reveal-line className={`font-display h-title block ${titleClass}`}>
             {title}
           </span>
         </span>
         {accent && (
           <span className="split-line">
-            <span data-reveal-line className={`font-accent block text-[clamp(40px,8.4vw,124px)] text-[var(--accent)] ${accentClass}`}>
+            <span data-reveal-line className={`font-accent h-accent block text-[var(--accent)] ${accentClass}`}>
               {accent}
             </span>
           </span>

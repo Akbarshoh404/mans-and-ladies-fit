@@ -53,7 +53,7 @@ export function Plans({ defaultSection = "men", index = 9 }: { defaultSection?: 
   const trialHref = `/${locale}${lady && defaultSection === "lady" ? "/lady-fit" : ""}#trial`;
 
   return (
-    <section ref={root} id="prices" className="container-x scroll-mt-4 py-24 lg:py-32" aria-labelledby="prices-title">
+    <section ref={root} id="prices" className="screen container-x" aria-labelledby="prices-title">
       <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
         <SectionHeading index={index} label={p.label} title={p.title} accent={p.accent} layout="row" />
         <div data-reveal role="radiogroup" aria-label={p.label} className="flex w-fit gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--fg)_8%,transparent)] p-1.5">
@@ -72,12 +72,12 @@ export function Plans({ defaultSection = "men", index = 9 }: { defaultSection?: 
         </div>
       </div>
 
-      <div data-plans className="mt-14 grid gap-5 [perspective:1200px] lg:grid-cols-3">
+      <div data-plans className="screen-fill mt-[clamp(18px,3.6vh,48px)] grid gap-5 [perspective:1200px] lg:grid-cols-3">
         {plans.map((pl) => {
           const hot = pl.hot;
           const hotBg = lady ? "bg-lady-500 shadow-[0_40px_90px_-30px_rgba(211,19,79,0.7)]" : "bg-red-500 shadow-[0_40px_90px_-30px_rgba(227,20,27,0.7)]";
           return (
-            <article key={pl.key + section} data-plan className={`flex flex-col gap-5 rounded-[28px] p-8 lg:p-9 ${hot ? `${hotBg} text-white` : "card"}`}>
+            <article key={pl.key + section} data-plan className={`flex min-h-0 flex-col gap-[clamp(10px,2vh,20px)] overflow-hidden rounded-[28px] p-8 lg:px-[clamp(24px,2.6vw,36px)] lg:py-[clamp(18px,3.4vh,36px)] ${hot ? `${hotBg} text-white` : "card"}`}>
               <div className="flex items-center justify-between gap-3">
                 <span className={`label !text-[12px] ${hot ? "text-white/85" : "text-[var(--muted)]"}`}>{pl.name}</span>
                 {pl.badge && <span className={`label rounded-full px-3 py-1.5 !text-[10px] ${hot ? "bg-ink-950 text-white" : "bg-[color-mix(in_srgb,var(--fg)_8%,transparent)]"}`}>{pl.badge}</span>}
@@ -87,9 +87,9 @@ export function Plans({ defaultSection = "men", index = 9 }: { defaultSection?: 
               </p>
               <p className={`text-[15px] ${hot ? "text-white/85" : "text-[var(--muted)]"}`}>{pl.unit}</p>
               <hr className={`border-0 border-t ${hot ? "border-white/25" : "border-[var(--line)]"}`} />
-              <ul className="flex flex-col gap-3.5">
+              <ul className="flex flex-col gap-[clamp(6px,1.4vh,14px)]">
                 {pl.feats.map((f) => (
-                  <li key={f} className="flex items-center gap-3 text-[15px]">
+                  <li key={f} className="flex items-center gap-3 text-[clamp(13px,1.8vh,15px)]">
                     <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${hot ? "bg-white" : lady ? "bg-lady-500" : "bg-red-500"}`} />
                     {f}
                   </li>
@@ -102,7 +102,7 @@ export function Plans({ defaultSection = "men", index = 9 }: { defaultSection?: 
           );
         })}
       </div>
-      <p data-reveal className="mt-6 text-[13px] text-[var(--muted)]">{p.note}</p>
+      <p data-reveal className="mt-[clamp(8px,1.8vh,20px)] shrink-0 text-[12px] text-[var(--muted)]">{p.note}</p>
     </section>
   );
 }

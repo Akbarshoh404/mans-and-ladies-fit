@@ -76,9 +76,9 @@ export function Footer() {
       </div>
 
       <div data-wordmark className="container-x mt-16 select-none overflow-hidden" aria-hidden="true">
-        <p className="font-display flex justify-between whitespace-nowrap text-[clamp(64px,17.2vw,250px)] leading-[0.95] text-transparent [-webkit-text-stroke:1.5px_rgba(245,242,237,0.16)]">
+        <p className="font-display flex justify-between whitespace-nowrap text-[clamp(44px,13.2vw,210px)] leading-[0.95] text-transparent [-webkit-text-stroke:1.5px_rgba(245,242,237,0.16)]">
           {word.split("").map((ch, i) => (
-            <span key={i} className="inline-block overflow-hidden">
+            <span key={i} className="inline-block [clip-path:inset(-0.12em_-0.35em_0_-0.35em)]">
               <span data-letter className={`inline-block transition-[color,-webkit-text-stroke-color] duration-300 ${lady ? "hover:text-lady-500" : "hover:text-red-500"} hover:[-webkit-text-stroke-color:transparent]`}>
                 {ch === " " ? " " : ch}
               </span>

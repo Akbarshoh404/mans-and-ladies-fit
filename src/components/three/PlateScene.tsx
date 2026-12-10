@@ -4,7 +4,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { useInteraction } from "./Scene3D";
-import { Studio, brandFont, damp, decal, fillet, lathe, mats } from "./studio";
+import { PointerLight, Studio, brandFont, damp, decal, fillet, lathe, mats } from "./studio";
 
 const R = 1.5;
 const T = 0.13; // half thickness at the rim
@@ -91,15 +91,17 @@ export default function PlateScene() {
       arc.current.geometry = new THREE.TorusGeometry(1.0, 0.045, 16, 220, Math.PI * 2 * a);
     }
     const g = group.current;
+    const spin = s.step(dt, 0, 2.2);
     if (g) {
-      g.rotation.y = damp(g.rotation.y, -0.55 + s.progress * 0.7 + s.px * 0.15, 3, dt);
-      g.rotation.x = damp(g.rotation.x, -0.12 + s.py * 0.1, 3, dt);
+      g.rotation.y = damp(g.rotation.y, -0.55 + s.progress * 0.7 + s.px * 0.35 + spin, 3, dt);
+      g.rotation.x = damp(g.rotation.x, -0.12 + s.py * 0.22, 3, dt);
     }
   });
 
   return (
     <>
       <Studio rimIntensity={5} envIntensity={0.7} />
+      <PointerLight intensity={7} />
       <group ref={group}>
         <mesh rotation-x={Math.PI / 2} geometry={geo.body} material={m.iron} />
         <mesh rotation-x={Math.PI / 2} geometry={geo.hub} material={m.steel} />

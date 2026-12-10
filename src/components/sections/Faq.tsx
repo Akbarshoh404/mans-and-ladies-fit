@@ -12,11 +12,74 @@ import { revealSection } from "@/lib/reveal";
 
 const KettlebellScene = dynamic(() => import("@/components/three/KettlebellScene"), { ssr: false });
 
+/** One question card: front = number + question, back (flipped in 3D) = the answer. */
+function FaqCard({ i, q, a, open, onToggle }: { i: number; q: string; a: string; open: boolean; onToggle: () => void }) {
+  const card = useRef<HTMLButtonElement>(null);
+  const id = `faq-a-${i}`;
+
+  const onMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse" || !card.current) return;
+    const r = card.current.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    card.current.style.setProperty("--tx", `${x * 10}deg`);
+    card.current.style.setProperty("--ty", `${-y * 10}deg`);
+    card.current.style.setProperty("--gx", `${(x + 0.5) * 100}%`);
+    card.current.style.setProperty("--gy", `${(y + 0.5) * 100}%`);
+  };
+  const onLeave = () => {
+    card.current?.style.setProperty("--tx", "0deg");
+    card.current?.style.setProperty("--ty", "0deg");
+  };
+
+  return (
+    <li data-faq-card className="min-h-[170px] [perspective:1100px] lg:min-h-0">
+      <button
+        ref={card}
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={onToggle}
+        onPointerMove={onMove}
+        onPointerLeave={onLeave}
+        data-cursor={open ? "×" : "?"}
+        className="group relative block h-full w-full text-left [transform-style:preserve-3d] [transition:transform_0.5s_var(--ease-out-expo)]"
+        style={{ transform: "rotateY(var(--tx, 0deg)) rotateX(var(--ty, 0deg))" }}
+      >
+        <span className="absolute inset-0 [transform-style:preserve-3d] [transition:transform_0.8s_var(--ease-in-out-quart)]" style={{ transform: `rotateY(${open ? 180 : 0}deg)` }}>
+        {/* front */}
+        <span className="card absolute inset-0 flex flex-col justify-between overflow-hidden p-[clamp(14px,2.2vh,22px)] transition-colors duration-300 [backface-visibility:hidden] group-hover:border-white/20" aria-hidden={open}>
+          <span className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 [background:radial-gradient(240px_circle_at_var(--gx,50%)_var(--gy,50%),rgba(227,20,27,0.16),transparent_70%)]" />
+          <span className="relative flex items-start justify-between gap-3">
+            <span className="font-display tabular text-[clamp(22px,3.4vh,34px)] leading-none text-transparent [-webkit-text-stroke:1px_rgba(245,242,237,0.35)]">{String(i + 1).padStart(2, "0")}</span>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/[0.07] text-[18px] transition-[background-color,rotate] duration-500 group-hover:rotate-90 group-hover:bg-red-500">+</span>
+          </span>
+          <span className="font-display relative text-[clamp(12px,min(1.25vw,2.3vh),19px)] uppercase leading-[1.18] text-bone-50">{q}</span>
+        </span>
+        {/* back */}
+        <span
+          id={id}
+          role="region"
+          aria-hidden={!open}
+          className="absolute inset-0 flex flex-col justify-between gap-3 overflow-hidden rounded-[24px] bg-red-500 p-[clamp(14px,2.2vh,22px)] text-white shadow-[0_30px_60px_-24px_rgba(227,20,27,0.7)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+        >
+          <span className="label !text-[10px] text-white/75">{q}</span>
+          <span className="text-[clamp(13px,1.8vh,15px)] leading-[1.45]">{a}</span>
+          <span className="label flex items-center gap-2 !text-[10px] text-ink-950">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-ink-950 text-white">×</span>
+          </span>
+        </span>
+        </span>
+      </button>
+    </li>
+  );
+}
+
 export function Faq() {
   const { dict, locale } = useI18n();
   const root = useRef<HTMLElement>(null);
   const ix = useRef<Interaction>(newInteraction());
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState<number | null>(0);
 
   useGSAP(
     () => {
@@ -24,6 +87,7 @@ export function Faq() {
       const mm = gsap.matchMedia();
       mm.add(MQ.anyMotion, () => {
         ScrollTrigger.create({ trigger: root.current, start: "top bottom", end: "bottom top", scrub: true, onUpdate: (s) => ix.current.setProgress(s.progress) });
+        gsap.from("[data-faq-card]", { y: 50, rotateX: -25, autoAlpha: 0, transformPerspective: 900, duration: 1, stagger: { each: 0.06, grid: [3, 3], from: "start" }, ease: "expo.out", scrollTrigger: { trigger: "[data-faq-grid]", start: "top 85%", once: true } });
       });
       return () => {
         off();
@@ -34,57 +98,29 @@ export function Faq() {
   );
 
   return (
-    <section ref={root} id="faq" className="container-x scroll-mt-4 py-24 lg:py-32" aria-labelledby="faq-title">
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)]">
-        <div className="flex flex-col gap-8">
-          <SectionHeading index={13} label={dict.faq.label} title={dict.faq.title} accent={dict.faq.accent} titleClass="!text-[clamp(34px,3.5vw,54px)]" accentClass="!text-[clamp(46px,5vw,76px)]" />
-          <div data-reveal className="flex flex-col gap-4 rounded-[24px] bg-red-500 p-7">
-            <p className="font-display text-[26px]">{dict.faq.unsure.t}</p>
-            <p className="text-[15px]">{dict.faq.unsure.s}</p>
+    <section ref={root} id="faq" className="screen container-x" aria-labelledby="faq-title">
+      <div className="screen-fill grid gap-8 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.6fr)] lg:gap-6 xl:gap-8">
+        <div className="flex min-h-0 flex-col gap-[clamp(12px,2.4vh,24px)]">
+          <SectionHeading index={13} label={dict.faq.label} title={dict.faq.title} accent={dict.faq.accent} titleClass="!text-[clamp(30px,min(3.6vw,6.6vh),58px)]" accentClass="!text-[clamp(38px,min(4.8vw,8.4vh),78px)]" />
+          <div className="relative hidden min-h-0 flex-1 lg:block">
+            <div className="pointer-events-none absolute inset-[12%] rounded-full bg-[radial-gradient(circle,rgba(227,20,27,0.3),transparent_68%)]" aria-hidden="true" />
+            <Scene3D interaction={ix} draggable cursor="SWING" fallback="/img/gen/kettlebell.png" fallbackAlt="Kettlebell" camera={{ position: [0, 0.15, 6.8], fov: 34 }} className="h-full w-full" sizes="380px">
+              <KettlebellScene />
+            </Scene3D>
+          </div>
+          <div data-reveal className="flex shrink-0 flex-col gap-3 rounded-[24px] bg-red-500 p-[clamp(16px,2.6vh,26px)]">
+            <p className="font-display text-[clamp(20px,3vh,26px)]">{dict.faq.unsure.t}</p>
+            <p className="text-[14px]">{dict.faq.unsure.s}</p>
             <Button href={socials.telegram} variant="light" size="sm" className="w-fit">
               {dict.faq.unsure.cta}
             </Button>
           </div>
-          <div className="relative mx-auto hidden aspect-square w-full max-w-[380px] lg:block">
-            <div className="pointer-events-none absolute inset-[10%] rounded-full bg-[radial-gradient(circle,rgba(227,20,27,0.3),transparent_68%)]" aria-hidden="true" />
-            <Scene3D interaction={ix} fallback="/img/gen/kettlebell.png" fallbackAlt="Kettlebell" camera={{ position: [0, 0.3, 5.4], fov: 34 }} className="h-full w-full" sizes="380px">
-              <KettlebellScene />
-            </Scene3D>
-          </div>
         </div>
-        <ul className="flex flex-col" data-reveal>
-          {faq.map((item, i) => {
-            const isOpen = open === i;
-            const id = `faq-${i}`;
-            return (
-              <li key={i} className="border-b border-white/10">
-                <h3>
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={id}
-                    onClick={() => setOpen(isOpen ? -1 : i)}
-                    className="flex w-full items-center justify-between gap-6 py-6 text-left"
-                  >
-                    <span className={`font-display text-[clamp(16px,1.5vw,20px)] uppercase transition-colors ${isOpen ? "text-bone-50" : "text-bone-200"}`}>{t(item.q, locale)}</span>
-                    <span className={`keycap grid h-11 w-11 shrink-0 place-items-center rounded-full text-[20px] transition-[transform,background-color] duration-500 ${isOpen ? "rotate-45 bg-red-500" : "bg-white/[0.08]"}`} aria-pressed={isOpen} aria-hidden="true">
-                      +
-                    </span>
-                  </button>
-                </h3>
-                <div id={id} role="region" className="grid transition-[grid-template-rows] duration-500 ease-[var(--ease-out-expo)] [perspective:800px]" style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}>
-                  <div className="overflow-hidden">
-                    <div
-                      className="mb-6 origin-top rounded-2xl bg-gradient-to-b from-ink-950 via-ink-800 to-[#1e1e22] px-6 py-5 text-[16px] leading-[1.6] text-bone-200 shadow-[inset_0_10px_14px_-6px_rgba(0,0,0,0.8)] ring-1 ring-white/[0.06] transition-[transform,opacity] duration-500 ease-[var(--ease-out-expo)]"
-                      style={{ transform: isOpen ? "rotateX(0deg)" : "rotateX(-70deg)", opacity: isOpen ? 1 : 0 }}
-                    >
-                      {t(item.a, locale)}
-                    </div>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
+
+        <ul data-faq-grid className="grid min-h-0 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3">
+          {faq.map((item, i) => (
+            <FaqCard key={i} i={i} q={t(item.q, locale)} a={t(item.a, locale)} open={open === i} onToggle={() => setOpen(open === i ? null : i)} />
+          ))}
         </ul>
       </div>
     </section>

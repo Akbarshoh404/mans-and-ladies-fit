@@ -28,7 +28,8 @@ export function Hero() {
         gsap.set("[data-hero-accent]", { clipPath: "inset(0 100% 0 0)" });
         gsap.set("[data-hero-3d]", { autoAlpha: 0, scale: 0.92 });
         const intro = () => {
-          const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+          // masks clip the overhang of the wide display glyphs: drop the split once the intro is done
+          const tl = gsap.timeline({ defaults: { ease: "expo.out" }, onComplete: () => split.revert() });
           tl.to(split.chars, { yPercent: 0, duration: 1.2, stagger: 0.045 })
             .to("[data-hero-accent]", { clipPath: "inset(0 0% 0 0)", duration: 1.1, ease: "expo.inOut" }, 0.35)
             .to("[data-hero-3d]", { autoAlpha: 1, scale: 1, duration: 1.6 }, 0.2)
@@ -44,6 +45,8 @@ export function Hero() {
           scrub: true,
           onUpdate: (self) => {
             ix.current.setProgress(self.progress);
+            // scrolling flicks the dumbbell
+            ix.current.nudge(gsap.utils.clamp(-0.04, 0.04, self.getVelocity() / 60000));
           },
         });
         gsap.to("[data-hero-title-wrap]", { yPercent: -35, ease: "none", scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: true } });
@@ -73,7 +76,25 @@ export function Hero() {
   );
 
   return (
-    <section ref={root} className="relative isolate flex min-h-[max(100svh,720px)] flex-col overflow-hidden pt-[110px] lg:pt-[120px]" aria-labelledby="hero-title">
+    <section
+      ref={root}
+      className="screen isolate overflow-hidden !pb-0"
+      aria-labelledby="hero-title"
+      onPointerMove={(e) => {
+        if (e.pointerType !== "mouse") return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width) * 2 - 1;
+        const y = ((e.clientY - r.top) / r.height) * 2 - 1;
+        ix.current.pointer(x, y);
+        // headline and glow drift against the pointer for depth
+        gsap.to("[data-hero-depth]", { x: -x * 18, y: -y * 10, duration: 1.2, ease: "power3.out", overwrite: "auto" });
+        gsap.to("[data-hero-glow]", { xPercent: x * 6, yPercent: y * 6, duration: 1.6, ease: "power3.out", overwrite: "auto" });
+      }}
+      onPointerLeave={() => {
+        ix.current.pointer(0, 0);
+        gsap.to("[data-hero-depth]", { x: 0, y: 0, duration: 1.2, ease: "power3.out" });
+      }}
+    >
       {/* LED grid */}
       <div className="pointer-events-none absolute inset-0 -z-10 hidden lg:block" aria-hidden="true">
         {Array.from({ length: 7 }).map((_, i) => (
@@ -91,16 +112,18 @@ export function Hero() {
           <p data-hero-fade className="label hidden !text-[11px] text-ink-400 lg:block">41.2828° N · 69.3368° E — Tashkent</p>
         </div>
 
-        <div data-hero-title-wrap className="relative z-10 mt-8 lg:mt-10">
+        <div data-hero-title-wrap className="pointer-events-none relative z-10 mt-[clamp(16px,3vh,40px)]">
+          <div data-hero-depth>
           <h1 id="hero-title" className="sr-only">
             Men’s Fit & Lady Fit — {dict.hero.line} {dict.hero.accent}
           </h1>
-          <p data-hero-title aria-hidden="true" className="font-display text-[clamp(58px,13.4vw,214px)] leading-[0.9] text-bone-50">
+          <p data-hero-title aria-hidden="true" className="font-display text-[clamp(52px,min(13.4vw,19vh),214px)] leading-[0.9] text-bone-50">
             {dict.hero.line}
           </p>
-          <p data-hero-accent aria-hidden="true" className="font-accent relative z-10 -mt-[0.06em] ml-[0.06em] text-[clamp(56px,11vw,176px)] text-red-500 lg:ml-[33%]">
+          <p data-hero-accent aria-hidden="true" className="font-accent relative z-10 -mt-[0.06em] ml-[0.06em] text-[clamp(50px,min(11vw,15.6vh),176px)] text-red-500 lg:ml-[33%]">
             {dict.hero.accent}
           </p>
+          </div>
         </div>
 
         {/* 3D dumbbell */}
@@ -108,6 +131,8 @@ export function Hero() {
           <Scene3D
             interaction={ix}
             draggable
+            globalPointer
+            kickOnClick
             cursor="DRAG"
             fallback="/img/gen/dumbbell.png"
             fallbackAlt="Hex dumbbell"
@@ -126,12 +151,12 @@ export function Hero() {
           </span>
         </div>
 
-        <div className="relative z-10 mt-auto grid gap-8 pb-10 pt-4 lg:grid-cols-[minmax(0,460px)_1fr] lg:items-end lg:pb-14">
+        <div className="pointer-events-none relative z-10 mt-auto grid gap-[clamp(16px,3vh,32px)] pb-[clamp(20px,4.4vh,56px)] pt-4 lg:grid-cols-[minmax(0,460px)_1fr] lg:items-end [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
           <div>
-            <p data-hero-fade className="max-w-[440px] text-[17px] leading-[1.6] text-bone-200 lg:text-[19px]">
+            <p data-hero-fade className="max-w-[440px] text-[clamp(15px,2.1vh,19px)] leading-[1.6] text-bone-200">
               {dict.hero.body}
             </p>
-            <div data-hero-fade className="mt-7 flex flex-wrap gap-3">
+            <div data-hero-fade className="mt-[clamp(16px,3vh,28px)] flex flex-wrap gap-3">
               <Button href={`/${locale}#trial`} onClick={(e) => onAnchor(e, `/${locale}#trial`)}>
                 {dict.hero.cta}
               </Button>
